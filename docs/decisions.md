@@ -14,3 +14,12 @@
 - **Review fixes:** the baseline moves only with `--update-baseline`; each field is gated on its own; every arrival is stored in `receipts`, so repeated files are not lost.
 - **The v1 score cannot be reproduced:** the v1 prompt and replies were never committed.
 - **To decide before week 8:** whether to add a layout used only by test. As it stands, test measures familiar layouts.
+
+## Week 3
+- **Masked before the model:** personal values become placeholders such as `<BANK_ACCOUNT_1>`. Originals go to the `pii` table. The role that cannot read it arrives with the SQL guard (week 5); `invoices.bank_account` also needs a column grant then, because the fraud check stores the real number there.
+- **Person names are masked too**, although the plan's list left them out. Only names after "Contact", "Contact Person", "Attn" or "Attention" are found. The general spaCy model found 237 of 459 names and flagged 1,684 non-names, so it is not used. Free-text names wait for the week 4 NER.
+- **Masking broke extraction at first** (85.6%, from 88.0%): the model copied the tail of the IFSC code instead of the placeholder. The code now fills in the account itself when the page has one, so that field measures the pattern rather than the model. A PO number that is not on the page is dropped. Both fixes were chosen by looking at dev errors.
+- **Masking was tested past the generator:** leading-zero and spaced phone numbers, "Acc No" and "Contact Person:" leaked on the first try. 100% recall on dev says little about real documents.
+- **Confidence is high or low, not a probability:** high means the value is on the page and passes its check. All amounts are low when they do not add up.
+- **Not checked yet:** line-item arithmetic (line items are not extracted), and scans (not read).
+

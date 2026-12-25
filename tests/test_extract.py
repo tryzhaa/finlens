@@ -85,3 +85,65 @@ def test_changed_model_options_are_not_served_from_cache(tmp_path):
     first.options, second.options = {"num_ctx": 8192}, {"num_ctx": 512}
     assert CachedLLM(first, tmp_path).complete("s", "u", {}).text == "a"
     assert CachedLLM(second, tmp_path).complete("s", "u", {}).text == "b"
+
+
+def test_model_never_sees_personal_details_and_gets_real_values_back(tmp_path):
+    """Both the first call and the retry are masked."""
+    seen = []
+    answer = GOOD | {"bank_account": "<BANK_ACCOUNT_1>"}
+
+    class Fake:
+        model = "fake"
+
+        def complete(self, system, user, schema):
+            seen.append(user)
+            return Reply("not json" if len(seen) == 1 else json.dumps(answer), 1, 1, 0.0)
+
+    result = extract("Phone: +91 90000 00001\nBank A/c: 000111701232", Fake())
+    assert len(seen) == 2
+    assert all("000111701232" not in s and "90000 00001" not in s for s in seen)
+    assert result.data.bank_account == "000111701232"
+    assert result.vault["<BANK_ACCOUNT_1>"] == ("BANK_ACCOUNT", "000111701232")
+
+
+def test_invented_placeholder_is_not_kept_as_a_value():
+    answer = GOOD | {"bank_account": "<BANK_ACCOUNT_7>"}
+
+    class Fake:
+        model = "fake"
+
+        def complete(self, system, user, schema):
+            return Reply(json.dumps(answer), 1, 1, 0.0)
+
+    assert extract("no account here", Fake()).data.bank_account is None
+
+
+def fixed_reply(**changes):
+    class Fake:
+        model = "fake"
+
+        def complete(self, system, user, schema):
+            return Reply(json.dumps(GOOD | changes), 1, 1, 0.0)
+
+    return Fake()
+
+
+def test_the_only_hidden_account_wins_over_what_the_model_wrote():
+    text = "Bank A/c: 000111701232 IFSC: ZZZZ0000009"
+    assert extract(text, fixed_reply(bank_account="0000009")).data.bank_account == "000111701232"
+
+
+def test_with_two_accounts_only_an_issued_placeholder_is_accepted():
+    text = "Account No 000111701232\nAccount No 000111999999"
+    picked = extract(text, fixed_reply(bank_account="<BANK_ACCOUNT_2>"))
+    assert picked.data.bank_account == "000111999999"
+    assert extract(text, fixed_reply(bank_account="0000009")).data.bank_account is None
+
+
+def test_a_po_number_that_is_not_on_the_page_is_dropped():
+    assert extract("PO Ref: PO-A-1", fixed_reply(po_number="PO-A-1")).data.po_number == "PO-A-1"
+    assert extract("no order here", fixed_reply(po_number="0.00")).data.po_number is None
+
+
+def test_a_po_number_found_only_inside_an_amount_is_dropped():
+    assert extract("Total INR 48,000.00", fixed_reply(po_number="0.00")).data.po_number is None

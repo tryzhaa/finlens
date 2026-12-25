@@ -14,7 +14,7 @@ def init(conn: Connection) -> None:
 
 
 def save(conn: Connection, file_hash: str, filename: str, pages: int, fields: InvoiceFields | None,
-         model: str, prompt_version: str, received_at: str | None = None) -> int:
+         model: str, prompt_version: str, received_at: str | None = None, vault: dict | None = None) -> int:
     """Record the arrival, and keep the newest successful extraction of this content."""
     with conn.transaction():
         # A success replaces anything. A failure only replaces an earlier failure.
@@ -29,6 +29,11 @@ def save(conn: Connection, file_hash: str, filename: str, pages: int, fields: In
             "INSERT INTO receipts (document_id, filename, received_at) "
             "VALUES (%s, %s, coalesce(%s::timestamptz, now())) ON CONFLICT DO NOTHING",
             (document_id, filename, received_at))
+        for token, (kind, value) in (vault or {}).items():
+            conn.execute(
+                "INSERT INTO pii (document_id, token, kind, value) VALUES (%s, %s, %s, %s) "
+                "ON CONFLICT (document_id, token) DO UPDATE SET kind = excluded.kind, value = excluded.value",
+                (document_id, token, kind, value))
         if fields:
             values = {"document_id": document_id, **fields.model_dump()}
             conn.execute("DELETE FROM invoices WHERE document_id = %s", (document_id,))

@@ -10,6 +10,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "psycopg[binary]>=3.3.11",
     "numpy>=2.5.5",
+    "presidio-analyzer>=2.2.362",
 ]
 
 [dependency-groups]

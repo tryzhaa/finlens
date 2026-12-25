@@ -64,3 +64,11 @@ def test_a_later_failure_keeps_the_good_extraction(conn):
     save(conn, "h", "a.pdf", 1, None, "m", "v2")
     assert one(conn, "SELECT status, prompt_version FROM documents") == ("extracted", "v1")
     assert one(conn, "SELECT count(*) FROM invoices")[0] == 1
+
+
+def test_originals_are_kept_apart_and_follow_their_document(conn):
+    vault = {"<PHONE_1>": ("PHONE", "+91 90000 00001")}
+    save(conn, "h", "a.pdf", 1, FIELDS, "m", "v3", vault=vault)
+    save(conn, "h", "a.pdf", 1, FIELDS, "m", "v3", vault=vault)
+    assert conn.execute("SELECT token, kind, value FROM pii").fetchall() == [
+        ("<PHONE_1>", "PHONE", "+91 90000 00001")]

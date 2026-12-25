@@ -14,10 +14,12 @@ from pathlib import Path
 import pymupdf
 
 from evals.metrics import check_regression, field_correct, summarise
+from finlens.extract.confidence import confidence
 from finlens.extract.extractor import PROMPT_VERSION, extract
 from finlens.extract.llm import CachedLLM, OllamaLLM
 from finlens.extract.schema import InvoiceFields
 from finlens.ingest.pdf import NoTextError, read_pages
+from finlens.validate.checks import check
 
 ROOT = Path(__file__).parent.parent
 DATA, EVALS = ROOT / "data", ROOT / "evals"
@@ -33,6 +35,7 @@ def pick_documents(docs: list[dict], split: str, limit: int | None, final: bool)
 
 def run(docs: list[dict], llm, conn=None) -> list[dict]:
     """One record per document: per-field correctness and what it cost."""
+    master = {v["name"]: v["state"] for v in json.loads((DATA / "vendors.json").read_text())}
     records = []
     for n, gold in enumerate(docs, 1):
         path = DATA / "out" / "docs" / gold["file"]
@@ -50,15 +53,20 @@ def run(docs: list[dict], llm, conn=None) -> list[dict]:
             reason = None if result.data else "invalid"
         data = result.data if result else None
         correct = {f: bool(data) and field_correct(f, getattr(data, f), gold[f]) for f in FIELDS}
+        flags = low = None
+        if data:
+            state = master.get(data.vendor) or (data.vendor_gstin or "")[:2] or None
+            flags = sorted(check(data, state))
+            low = [f for f, level in confidence(data, text, master).items() if level == "low"]
         records.append({
-            "id": gold["id"], "failure": reason, "correct": correct,
+            "id": gold["id"], "failure": reason, "correct": correct, "flags": flags, "low": low,
             "seconds": result.seconds if result else 0.0,
             "tokens": result.input_tokens + result.output_tokens if result else 0,
         })
         if conn:
             from finlens.store.db import save
             save(conn, hashlib.sha256(path.read_bytes()).hexdigest(), path.name, pages, data,
-                 llm.model, PROMPT_VERSION, gold["received_at"])
+                 llm.model, PROMPT_VERSION, gold["received_at"], result.vault if result else None)
         if n % 10 == 0:
             print(f"{n}/{len(docs)}", flush=True)
     return records

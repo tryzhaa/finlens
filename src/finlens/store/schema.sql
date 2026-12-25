@@ -33,3 +33,12 @@ CREATE TABLE IF NOT EXISTS invoices (
     bank_account text,
     po_number    text
 );
+
+-- Originals behind the placeholders. The read-only role for questions must not be granted this table.
+CREATE TABLE IF NOT EXISTS pii (
+    document_id bigint NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+    token       text NOT NULL,
+    kind        text NOT NULL,
+    value       text NOT NULL,
+    PRIMARY KEY (document_id, token)
+);

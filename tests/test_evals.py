@@ -86,3 +86,28 @@ def test_test_split_needs_final_flag():
     with pytest.raises(SystemExit):
         pick_documents(docs, "test", None, final=False)
     assert pick_documents(docs, "test", None, final=True) == docs
+
+
+def test_masking_report_counts_leaks_and_over_masking():
+    from evals.protect import masking_report
+    gold = [{"type": "PHONE", "value": "+91 90000 00001"}, {"type": "PERSON", "value": "Asha Varkey"}]
+    report = masking_report([("Asha Varkey Phone: +91 90000 00001 Mail a@b.example.com", gold)])
+    assert report["kinds"] == {"PHONE": (1, 1), "PERSON": (0, 1)}  # (hidden, printed)
+    assert report["leaks"] == 1
+    assert (report["false_masks"], report["masks"]) == (1, 2)
+
+
+def test_check_report_counts_caught_missed_and_false_flags():
+    from evals.protect import check_report
+    gold = {"a": ["tampered_total"], "b": ["wrong_currency"], "c": [], "d": ["duplicate"]}
+    records = [{"id": "a", "flags": ["tampered_total"]}, {"id": "b", "flags": []},
+               {"id": "c", "flags": ["invalid_tax_id"]}, {"id": "d", "flags": []}]
+    report = check_report(records, gold)
+    assert (report["caught"], report["planted"], report["false_flags"], report["read"]) == (1, 2, 1, 4)
+
+
+def test_confidence_report_splits_wrong_and_right_fields():
+    from evals.protect import confidence_report
+    records = [{"correct": {"x": False, "y": True, "z": True}, "low": ["x", "y"]},
+               {"correct": {"x": False}, "low": None}]  # an unread document has no confidence
+    assert confidence_report(records) == {"wrong": 1, "wrong_low": 1, "right": 2, "right_low": 1}

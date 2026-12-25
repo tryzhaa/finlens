@@ -23,3 +23,5 @@ jobs:
       - run: uv run pytest
       - name: Accuracy has not dropped (saved model replies)
         run: uv run python -m evals.run --replay --check
+      - name: Masking and checks
+        run: uv run python -m evals.protect

@@ -21,6 +21,15 @@ docker compose up -d
 DATABASE_URL=postgresql://postgres:finlens@localhost:5432/postgres uv run python -m evals.run
 ```
 
+## Privacy and checks
+
+Personal details are replaced with placeholders before the model sees the text. Each invoice is then checked
+for sums, dates, tax ID, currency and tax type. Scores are in `evals/protect.md`:
+
+```bash
+uv run python -m evals.run --replay && uv run python -m evals.protect
+```
+
 ## Changing the prompt or model
 
 CI replays saved model replies from `evals/cache/`. After a change, run `uv run python -m evals.run`
