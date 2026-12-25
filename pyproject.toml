@@ -1,0 +1,25 @@
+[project]
+name = "finlens"
+version = "0.1.0"
+description = "Agentic assistant for checking invoices"
+requires-python = ">=3.12"
+dependencies = ["reportlab", "pymupdf", "pillow"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/finlens"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "data"]
+testpaths = ["tests"]
+filterwarnings = ["ignore:builtin type .* has no __module__:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+src = ["src", "data", "tests"]

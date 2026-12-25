@@ -1,0 +1,1310 @@
+[
+  {
+    "id": "q01",
+    "question": "What is the total on invoice MCS-2026-017?",
+    "type": "lookup",
+    "answer": "260780.00",
+    "sources": [
+      {
+        "file": "INV0271.pdf",
+        "page": 2
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q02",
+    "question": "What is the total on invoice LSS-2026-022?",
+    "type": "lookup",
+    "answer": "88146.00",
+    "sources": [
+      {
+        "file": "INV0295.pdf",
+        "page": 2
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q03",
+    "question": "When is invoice LSS-2026-024 due (YYYY-MM-DD)?",
+    "type": "lookup",
+    "answer": "2026-05-30",
+    "sources": [
+      {
+        "file": "INV0321.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q04",
+    "question": "What vendor GSTIN is printed on invoice LPW-2026-017?",
+    "type": "lookup",
+    "answer": "32ZZZCL0005Z1ZJ",
+    "sources": [
+      {
+        "file": "INV0230.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q05",
+    "question": "What is the total on invoice PRC-2026-006?",
+    "type": "lookup",
+    "answer": "5498.80",
+    "sources": [
+      {
+        "file": "INV0071.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q06",
+    "question": "Which vendor issued invoice PBS-2026-011?",
+    "type": "lookup",
+    "answer": "Paper Boat Software",
+    "sources": [
+      {
+        "file": "INV0113.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q07",
+    "question": "When is invoice LSS-2026-026 due (YYYY-MM-DD)?",
+    "type": "lookup",
+    "answer": "2026-06-10",
+    "sources": [
+      {
+        "file": "INV0344.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q08",
+    "question": "What vendor GSTIN is printed on invoice BKS-2026-025?",
+    "type": "lookup",
+    "answer": "32ZZZCB0001Z1ZX",
+    "sources": [
+      {
+        "file": "INV0281.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q09",
+    "question": "What is the total on invoice RSH-2026-001?",
+    "type": "lookup",
+    "answer": "38232.00",
+    "sources": [
+      {
+        "file": "INV0004.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q10",
+    "question": "Which vendor issued invoice RSH-2026-017?",
+    "type": "lookup",
+    "answer": "River Stone Hardware",
+    "sources": [
+      {
+        "file": "INV0191.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q11",
+    "question": "What is the total on invoice LPW-2026-025?",
+    "type": "lookup",
+    "answer": "7044.60",
+    "sources": [
+      {
+        "file": "INV0315.pdf",
+        "page": 2
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q12",
+    "question": "What is the total on invoice CLF-2026-022?",
+    "type": "lookup",
+    "answer": "163194.00",
+    "sources": [
+      {
+        "file": "INV0292.pdf",
+        "page": 2
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q13",
+    "question": "When is invoice BKS-2026-028 due (YYYY-MM-DD)?",
+    "type": "lookup",
+    "answer": "2026-05-20",
+    "sources": [
+      {
+        "file": "INV0322.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q14",
+    "question": "What vendor GSTIN is printed on invoice SPE-2026-006?",
+    "type": "lookup",
+    "answer": "32ZZZCS0007Z1ZA",
+    "sources": [
+      {
+        "file": "INV0064.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q15",
+    "question": "What is the total on invoice CLF-2026-010?",
+    "type": "lookup",
+    "answer": "74340.00",
+    "sources": [
+      {
+        "file": "INV0136.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q16",
+    "question": "Which vendor issued invoice CHC-2026-022?",
+    "type": "lookup",
+    "answer": "Cardamom Hill Cleaning",
+    "sources": [
+      {
+        "file": "INV0264.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q17",
+    "question": "When is invoice CHC-2026-032 due (YYYY-MM-DD)?",
+    "type": "lookup",
+    "answer": "2026-06-28",
+    "sources": [
+      {
+        "file": "INV0415.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q18",
+    "question": "What vendor GSTIN is printed on invoice SPE-2026-005?",
+    "type": "lookup",
+    "answer": "32ZZZCS0007Z1ZA",
+    "sources": [
+      {
+        "file": "INV0061.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q19",
+    "question": "What is the total on invoice SPE-2026-012?",
+    "type": "lookup",
+    "answer": "32804.00",
+    "sources": [
+      {
+        "file": "INV0155.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q20",
+    "question": "Which vendor issued invoice PRC-2026-009?",
+    "type": "lookup",
+    "answer": "Pepper Route Catering",
+    "sources": [
+      {
+        "file": "INV0092.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q21",
+    "question": "Across invoices only, what is the total INR amount billed by Pepper Route Catering in March 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "368679.20",
+    "sources": [
+      {
+        "file": "INV0142.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0158.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0163.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0188.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0203.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0208.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q22",
+    "question": "Across invoices only, what is the total INR amount billed by Coir Lane Furnishings in March 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "590337.04",
+    "sources": [
+      {
+        "file": "INV0147.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0149.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0152.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0171.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0173.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0198.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0206.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q23",
+    "question": "Across invoices only, what is the total INR amount billed by Laterite Security Systems in March 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "257476.00",
+    "sources": [
+      {
+        "file": "INV0157.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0167.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0176.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0195.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0197.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q24",
+    "question": "Across invoices only, what is the total INR amount billed by Coir Lane Furnishings in May 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "646640.00",
+    "sources": [
+      {
+        "file": "INV0310.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0311.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0320.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0323.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0325.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0334.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0342.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0363.pdf",
+        "page": 2
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q25",
+    "question": "Across invoices only, what is the total INR amount billed by Laterite Security Systems in January 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "246030.00",
+    "sources": [
+      {
+        "file": "INV0009.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0033.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0045.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0049.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0055.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q26",
+    "question": "Across invoices only, what is the total INR amount billed by Pepper Route Catering in June 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "31571.26",
+    "sources": [
+      {
+        "file": "INV0358.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0376.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0380.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0385.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0402.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0433.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0435.pdf",
+        "page": 2
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q27",
+    "question": "Across invoices only, what is the total INR amount billed by Laterite Security Systems in June 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "2612520.00",
+    "sources": [
+      {
+        "file": "INV0367.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0370.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0373.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0374.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0397.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0431.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q28",
+    "question": "Across invoices only, what is the total INR amount billed by Monsoon Cloud Services in May 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "6124200.00",
+    "sources": [
+      {
+        "file": "INV0326.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0338.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0340.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0347.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0348.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0392.pdf",
+        "page": 2
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q29",
+    "question": "Across invoices only, what is the total INR amount billed by Lantern Print Works in May 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "244649.40",
+    "sources": [
+      {
+        "file": "INV0294.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0307.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0309.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0315.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0318.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0328.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0329.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0330.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0346.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0352.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0365.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q30",
+    "question": "Across invoices only, what is the total INR amount billed by Pepper Route Catering in April 2026, counting exact duplicate copies once?",
+    "type": "sum",
+    "answer": "25771.20",
+    "sources": [
+      {
+        "file": "INV0222.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0282.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0283.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0284.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0291.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q31",
+    "question": "How many invoices did Laterite Security Systems issue in May 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 5,
+    "sources": [
+      {
+        "file": "INV0295.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0316.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0321.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0333.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0344.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q32",
+    "question": "How many invoices did Monsoon Cloud Services issue in April 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 10,
+    "sources": [
+      {
+        "file": "INV0216.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0255.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0258.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0266.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0271.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0275.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0277.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0286.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0297.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0302.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q33",
+    "question": "How many invoices did Blue Kite Stationery issue in June 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 6,
+    "sources": [
+      {
+        "file": "INV0371.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0372.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0384.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0407.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0408.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0426.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0430.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q34",
+    "question": "How many invoices did Pepper Route Catering issue in May 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 7,
+    "sources": [
+      {
+        "file": "INV0317.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0319.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0327.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0341.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0345.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0353.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0393.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q35",
+    "question": "How many invoices did Blue Kite Stationery issue in May 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 4,
+    "sources": [
+      {
+        "file": "INV0306.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0322.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0350.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0355.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q36",
+    "question": "How many invoices did Teak Harbour Logistics issue in June 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 7,
+    "sources": [
+      {
+        "file": "INV0366.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0379.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0387.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0403.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0404.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0406.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0409.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0424.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0434.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q37",
+    "question": "How many invoices did Silver Palm Electricals issue in March 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 7,
+    "sources": [
+      {
+        "file": "INV0143.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0153.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0155.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0168.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0194.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0196.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0217.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q38",
+    "question": "How many invoices did Banyan Courtyard Events issue in March 2026, counting exact duplicate copies once?",
+    "type": "count",
+    "answer": 8,
+    "sources": [
+      {
+        "file": "INV0164.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0166.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0182.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0192.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0199.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0209.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0214.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0219.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0225.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q39",
+    "question": "Which INR invoice from Paper Boat Software in April 2026 has the largest total?",
+    "type": "max",
+    "answer": "PBS-2026-023",
+    "sources": [
+      {
+        "file": "INV0223.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0224.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0226.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0229.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0232.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0267.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0287.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0289.pdf",
+        "page": 2
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q40",
+    "question": "Which INR invoice from Monsoon Cloud Services in June 2026 has the largest total?",
+    "type": "max",
+    "answer": "MCS-2026-029",
+    "sources": [
+      {
+        "file": "INV0360.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0361.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0368.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0369.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0375.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0388.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0400.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0419.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0423.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q41",
+    "question": "Which INR invoice from Teak Harbour Logistics in May 2026 has the largest total?",
+    "type": "max",
+    "answer": "THL-2026-024",
+    "sources": [
+      {
+        "file": "INV0301.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0313.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0314.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0324.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0343.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0351.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q42",
+    "question": "Which INR invoice from Blue Kite Stationery in March 2026 has the largest total?",
+    "type": "max",
+    "answer": "BKS-2026-017",
+    "sources": [
+      {
+        "file": "INV0148.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0170.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0189.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0200.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0207.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0212.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0215.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q43",
+    "question": "Which INR invoice from Monsoon Cloud Services in January 2026 has the largest total?",
+    "type": "max",
+    "answer": "MCS-2026-003",
+    "sources": [
+      {
+        "file": "INV0012.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0022.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0025.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0065.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q44",
+    "question": "Which INR invoice from Monsoon Cloud Services in March 2026 has the largest total?",
+    "type": "max",
+    "answer": "MCS-2026-010",
+    "sources": [
+      {
+        "file": "INV0137.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0174.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0178.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0186.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0187.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q45",
+    "question": "Which invoice number from Teak Harbour Logistics in February 2026 was received more than once?",
+    "type": "risk",
+    "answer": "THL-2026-013",
+    "sources": [
+      {
+        "file": "INV0132.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0161.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q46",
+    "question": "Which invoice from Blue Kite Stationery in February 2026 has no vendor GSTIN?",
+    "type": "risk",
+    "answer": "BKS-2026-012",
+    "sources": [
+      {
+        "file": "INV0112.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q47",
+    "question": "Which invoice from Silver Palm Electricals in April 2026 has no vendor GSTIN?",
+    "type": "risk",
+    "answer": "SPE-2026-018",
+    "sources": [
+      {
+        "file": "INV0241.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q48",
+    "question": "Which invoice from Banyan Courtyard Events in June 2026 has no vendor GSTIN?",
+    "type": "risk",
+    "answer": "BCE-2026-028",
+    "sources": [
+      {
+        "file": "INV0418.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q49",
+    "question": "Which invoice number from Silver Palm Electricals in January 2026 was received more than once?",
+    "type": "risk",
+    "answer": "SPE-2026-003",
+    "sources": [
+      {
+        "file": "INV0052.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0095.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q50",
+    "question": "Which invoice number from Cardamom Hill Cleaning in April 2026 was received more than once?",
+    "type": "risk",
+    "answer": "CHC-2026-026",
+    "sources": [
+      {
+        "file": "INV0290.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0296.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q51",
+    "question": "Which invoice from River Stone Hardware in March 2026 is due before it was issued?",
+    "type": "risk",
+    "answer": "RSH-2026-019",
+    "sources": [
+      {
+        "file": "INV0201.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "q52",
+    "question": "Which invoice from Silver Palm Electricals in May 2026 has a total that does not add up?",
+    "type": "risk",
+    "answer": "SPE-2026-029",
+    "sources": [
+      {
+        "file": "INV0359.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test"
+  },
+  {
+    "id": "q53",
+    "question": "What discount was given on invoice THL-2026-003?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "dev"
+  },
+  {
+    "id": "q54",
+    "question": "What is the SWIFT code on invoice PRC-2026-012?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "test"
+  },
+  {
+    "id": "q55",
+    "question": "What vehicle number is on invoice CHC-2026-019?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "dev"
+  },
+  {
+    "id": "q56",
+    "question": "What warranty period does invoice LPW-2026-015 state?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "test"
+  },
+  {
+    "id": "q57",
+    "question": "What discount was given on invoice THL-2026-025?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "dev"
+  },
+  {
+    "id": "q58",
+    "question": "What is the SWIFT code on invoice LSS-2026-031?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "test"
+  },
+  {
+    "id": "q59",
+    "question": "What vehicle number is on invoice BCE-2026-025?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "dev"
+  },
+  {
+    "id": "q60",
+    "question": "What warranty period does invoice SPE-2026-005 state?",
+    "type": "not_found",
+    "answer": "not found",
+    "sources": [],
+    "split": "test"
+  }
+]

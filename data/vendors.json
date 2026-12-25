@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Blue Kite Stationery",
+    "state": "32",
+    "gstin": "32ZZZCB0001Z1ZX",
+    "bank_account": "000111088888",
+    "ifsc": "ZZZZ0000001"
+  },
+  {
+    "name": "Coir Lane Furnishings",
+    "state": "32",
+    "gstin": "32ZZZCC0002Z1ZV",
+    "bank_account": "000111165431",
+    "ifsc": "ZZZZ0000002"
+  },
+  {
+    "name": "Monsoon Cloud Services",
+    "state": "29",
+    "gstin": "29ZZZCM0003Z1Z7",
+    "bank_account": "000111241974",
+    "ifsc": "ZZZZ0000003"
+  },
+  {
+    "name": "Pepper Route Catering",
+    "state": "32",
+    "gstin": "32ZZZCP0004Z1ZG",
+    "bank_account": "000111318517",
+    "ifsc": "ZZZZ0000004"
+  },
+  {
+    "name": "Lantern Print Works",
+    "state": "32",
+    "gstin": "32ZZZCL0005Z1ZJ",
+    "bank_account": "000111395060",
+    "ifsc": "ZZZZ0000005"
+  },
+  {
+    "name": "Teak Harbour Logistics",
+    "state": "33",
+    "gstin": "33ZZZCT0006Z1Z8",
+    "bank_account": "000111471603",
+    "ifsc": "ZZZZ0000006"
+  },
+  {
+    "name": "Silver Palm Electricals",
+    "state": "32",
+    "gstin": "32ZZZCS0007Z1ZA",
+    "bank_account": "000111548146",
+    "ifsc": "ZZZZ0000007"
+  },
+  {
+    "name": "Cardamom Hill Cleaning",
+    "state": "32",
+    "gstin": "32ZZZCC0008Z1ZP",
+    "bank_account": "000111624689",
+    "ifsc": "ZZZZ0000008"
+  },
+  {
+    "name": "Paper Boat Software",
+    "state": "27",
+    "gstin": "27ZZZCP0009Z1Z2",
+    "bank_account": "000111701232",
+    "ifsc": "ZZZZ0000009"
+  },
+  {
+    "name": "Laterite Security Systems",
+    "state": "32",
+    "gstin": "32ZZZCL0010Z1ZM",
+    "bank_account": "000111777775",
+    "ifsc": "ZZZZ0000010"
+  },
+  {
+    "name": "Banyan Courtyard Events",
+    "state": "07",
+    "gstin": "07ZZZCB0011Z1ZO",
+    "bank_account": "000111854318",
+    "ifsc": "ZZZZ0000011"
+  },
+  {
+    "name": "River Stone Hardware",
+    "state": "32",
+    "gstin": "32ZZZCR0012Z1ZE",
+    "bank_account": "000111930861",
+    "ifsc": "ZZZZ0000012"
+  }
+]
