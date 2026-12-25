@@ -1,0 +1,10 @@
+# Results
+
+Field accuracy over invoices, with a 95% interval. Scans count as wrong until OCR is added.
+Limits: synthetic documents, and the prompt was tuned on dev. Test uses the same layouts as dev (T5, T6),
+so it measures new documents in familiar layouts, not unseen layouts.
+
+| Date | Split | Model | Prompt | Docs | Field accuracy | Text PDFs only | All fields right | Scans | Invalid | s/doc | Tokens/doc |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-25 | dev | qwen2:7b | v1 | 119 | 15.7% (10.2%-21.8%) | 17.8% | 0.0% | 14 | 82 | 6.1 | 1554 |
+| 2026-12-25 | dev | qwen2:7b | v2 | 119 | 88.0% (82.0%-93.1%) | 99.7% | 84.9% | 14 | 0 | 3.3 | 918 |

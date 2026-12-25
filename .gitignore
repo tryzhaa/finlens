@@ -8,3 +8,4 @@ __pycache__/
 .superpowers/
 data/out/
 data/invoices/
+evals/last_run.json

@@ -8,6 +8,7 @@ from pathlib import Path
 import pymupdf
 from PIL import Image, ImageChops
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 
@@ -148,8 +149,9 @@ def scan(path: Path, seed: int) -> None:
             buffer = io.BytesIO()
             image.save(buffer, "JPEG", quality=70)
             images.append((page.rect, buffer.getvalue()))
-    out = pymupdf.open()
+    out = canvas.Canvas(str(path), invariant=1)  # same input, same bytes, so file hashes are stable
     for rect, data in images:
-        out.new_page(width=rect.width, height=rect.height).insert_image(rect, stream=data)
-    out.save(path)
-    out.close()
+        out.setPageSize((rect.width, rect.height))
+        out.drawImage(ImageReader(io.BytesIO(data)), 0, 0, rect.width, rect.height)
+        out.showPage()
+    out.save()

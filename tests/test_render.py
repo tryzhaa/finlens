@@ -54,3 +54,10 @@ def test_nothing_runs_off_the_page(docs, tmp_path):
         text = text_of(tmp_path / "a.pdf")
         assert doc["vendor_email"] in text, key
         assert doc["vendor"] in text, key
+
+
+def test_scanning_the_same_file_twice_gives_identical_bytes(docs, tmp_path):
+    for name in ("a.pdf", "b.pdf"):
+        render(docs[0], tmp_path / name)
+        scan(tmp_path / name, seed=1)
+    assert (tmp_path / "a.pdf").read_bytes() == (tmp_path / "b.pdf").read_bytes()

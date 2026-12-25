@@ -3,9 +3,23 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: finlens
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:finlens@localhost:5432/postgres
+      TEST_DATABASE_URL: postgresql://postgres:finlens@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync
+      - run: uv sync --locked
       - run: uv run ruff check .
+      - name: Data matches the generator
+        run: uv run python data/make_data.py && git diff --exit-code data/
       - run: uv run pytest
+      - name: Accuracy has not dropped (saved model replies)
+        run: uv run python -m evals.run --replay --check
