@@ -15,6 +15,11 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
+train = [
+    "spacy>=3.8.21",
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
+]
 
 [build-system]
 requires = ["hatchling"]

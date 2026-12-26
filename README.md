@@ -30,6 +30,16 @@ for sums, dates, tax ID, currency and tax type. Scores are in `evals/protect.md`
 uv run python -m evals.run --replay && uv run python -m evals.protect
 ```
 
+## Own models
+
+A field tagger and a document classifier trained on the `train` layouts, compared on `dev` in
+`evals/models.md`. The pipeline does not use them yet. Training downloads DistilBERT on first use.
+
+```bash
+uv run python -m evals.run --replay
+uv run --group train python -m training.report
+```
+
 ## Changing the prompt or model
 
 CI replays saved model replies from `evals/cache/`. After a change, run `uv run python -m evals.run`

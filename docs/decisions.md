@@ -23,3 +23,12 @@
 - **Confidence is high or low, not a probability:** high means the value is on the page and passes its check. All amounts are low when they do not add up.
 - **Not checked yet:** line-item arithmetic (line items are not extracted), and scans (not read).
 
+## Week 4
+- **Result:** the LLM stays as the extractor (99.7% on text invoices). DistilBERT NER reaches 93.6% and spaCy 90.5%, both far faster. Table: `evals/models.md`.
+- **spaCy misses dates in an unseen format:** issue and due date are 44.8%.
+- **DistilBERT fails on multi-page invoices** (55.5%, against 99.4% on short ones). No training invoice is longer than one page. Fix would be long invoices in `train`; not done now, because the need was found on dev.
+- **The classifiers learned field labels, not the title.** Both fit training 100% and call every unseen-layout purchase order, credit note and receipt an invoice. Each non-invoice type had one training layout, so its labels identified it. Swapping a dev credit note's labels for the CN1 labels turned 0 of 10 right into 10 of 10. A one-line title rule scores 100%, so use the rule.
+- **Names in free text:** DistilBERT finds 89.9%, spaCy 61.2%, the masking rules none. Not wired into masking yet.
+- **Under-training caught:** the bag-of-words model first failed to fit its own training data; its steps went from 100 to 600. Its dev score had been seen by then.
+- **Not repeatable to the digit:** DistilBERT trains on the Mac GPU, so another machine can differ. CI does not train.
+
