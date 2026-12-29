@@ -6,6 +6,7 @@ import pytest
 
 from finlens.ask.answer import Answer, Context, Source, ask
 from finlens.ask.filters import Filters, parse_filters, unknown_vendor
+from finlens.ask.text_route import names
 from finlens.extract.llm import Reply
 from finlens.extract.schema import InvoiceFields
 from finlens.index.store import add_pages, correct_vendor
@@ -37,11 +38,14 @@ class ScriptedLLM:
     """Replies in order; a route, a query, or a page judgement decided by the page text."""
     model = "fake"
 
-    def __init__(self, *replies, page_word=None, quote=None):
+    def __init__(self, *replies, page_word=None, quote=None, detail="", asks="detail"):
         self.replies, self.page_word, self.quote, self.calls = list(replies), page_word, quote, []
+        self.detail, self.asks = detail, asks
 
     def complete(self, system, user, schema):
         self.calls.append((system, user, schema))
+        if "asks" in schema["properties"]:
+            return Reply(json.dumps({"asks": self.asks, "name": self.detail}), 1, 1, 0.0)
         if "found" in schema["properties"]:
             page = user.split("<page>")[1]
             found = bool(self.page_word) and self.page_word in page
@@ -155,7 +159,7 @@ def test_wrong_stored_vendor_is_still_filtered_by_page_text(context):
 def test_nothing_on_any_page_is_not_found(context):
     answer = run(context, "What discount was given on invoice MCS-2026-001?", TEXT)
     assert (answer.value, answer.sources) == (None, [])
-    assert len(context.llm.calls) == 3  # the route, then each of its two pages
+    assert len(context.llm.calls) == 4  # the route, the detail asked for, then each of its two pages
 
 
 @needs_db
@@ -216,3 +220,36 @@ def test_typed_numbers_and_bad_document_ids_are_retried_not_crashed(context, sel
     answer = run(context, "What did they bill?", SQL, reply, reply)
     assert (answer.value, answer.sources) == (None, [])
     assert "rejected" in context.llm.calls[2][1]
+
+
+@needs_db
+@pytest.mark.parametrize("detail, line", [("discount", "Total INR 1,000.00"),
+                                          ("SWIFT code", "Monsoon Cloud Services")])
+def test_a_named_detail_needs_a_line_that_names_it(context, detail, line):
+    answer = run(context, f"What {detail} is on invoice MCS-2026-001?", TEXT, page_word=line, detail=detail)
+    assert (answer.value, answer.sources) == (None, [])
+
+
+@needs_db
+def test_a_named_detail_is_found_where_the_page_names_it(context):
+    answer = run(context, "What total is on invoice MCS-2026-001?", TEXT, page_word="Total INR 1,000.00",
+                 detail="Total amount")
+    assert answer == Answer(["MCS-2026-001"], [Source("MCS-2026-001.pdf", 2)], "text")
+
+
+@pytest.mark.parametrize("detail, line, named", [
+    ("vehicle number", "Inv. Number: CHC-2026-019", False),
+    ("SWIFT code", "Bank A/c: <BANK_ACCOUNT_1> IFSC: ZZZZ0000006", False),
+    ("IFSC code", "IFSC: ZZZZ0000006", True),
+    ("buyer state code", "Buyer state code: 32", True),
+    ("discount", "Discounts: INR 10.00", True),
+    ("number", "Inv. Number: 1", True)])  # nothing distinctive to look for, so the model decides
+def test_names(detail, line, named):
+    assert names(detail, line) is named
+
+
+@needs_db
+def test_an_item_may_be_worded_differently_from_the_line(context):
+    answer = run(context, "Which Monsoon Cloud Services invoices include web servers?", TEXT,
+                 page_word="Cloud hosting", detail="web servers", asks="item")
+    assert answer.value == ["MCS-2026-001"]

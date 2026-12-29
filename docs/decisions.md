@@ -34,10 +34,11 @@
 
 
 ## Week 5
-- **Result on dev (40 questions):** 75% of answers and 70% of citations correct. Sums, counts and max answers are all correct, but only in the one wording each template uses. Risk is 2 of 4. Table: `evals/ask.md`. With 3 to 10 questions per type, a score of 100% says little; the bootstrap interval cannot show that.
-- **Not-found is effectively 0 of 3.** The table says 1 of 4, but that one asks about a scanned invoice that was never read, so it is refused before any search.
+- **Result on dev (40 questions):** 75% of answers and 70% of citations correct at first, 82% and 78% after the not-found fix. Sums, counts and max answers are all correct, but only in the one wording each template uses. Risk is 2 of 4. Table: `evals/ask.md`. With 3 to 10 questions per type, a score of 100% says little; the bootstrap interval cannot show that.
+- **Not-found was effectively 0 of 3** at the end of week 5: the one pass was a scan that was never read.
+- **Not-found fix:** the model called an IGST line a discount and an IFSC line a SWIFT code, and two prompt changes did not stop it. For a named detail, code now requires the quoted line to name it. Dev not-found is 4 of 4 (3 reached a page), answers 82%, citations 78%. A detail printed under another word ("rebate" for discount) is now reported as not found. Line items are exempt, because their wording may differ.
 - **Wording matters:** "What did Monsoon Cloud Services bill in total in April 2026?" returns an invoice number, not an amount.
-- **The model judges one page at a time** and must quote the line it relies on. Invoice numbers come from the database. It still quotes tax or PO lines as a discount or vehicle number.
+- **The model judges one page at a time** and must quote the line it relies on. Invoice numbers come from the database. It quotes unrelated lines readily, see the not-found fix.
 - **Prompt fixes, from dev errors:** the first run scored 60%. An SQL example for one invoice's value and the quoting rule raised it to 75%. A further round of rules scored 70% and was reverted.
 - **Search:** with vendor and month filters the pool is a few pages and keyword, vector and hybrid all score 77-79% recall@5. The best possible is 83% (72% for printed names, 94% for paraphrases, because the printed questions have more right pages), so the two wordings cannot be compared by their raw recall. With the month filter off on paraphrases, vector leads: recall@5 26% and MRR 0.50, against 11% and 0.33 for keyword. That is 5 questions, so it is weak evidence. Filtering does most of the work.
 - **Scans cost answers without saying so:** they are left out of sums and max.

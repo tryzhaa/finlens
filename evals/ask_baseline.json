@@ -21,16 +21,16 @@
    "citations": 0.5
   },
   "not_found": {
-   "answer": 0.25,
-   "citations": 0.25
+   "answer": 1.0,
+   "citations": 1.0
   },
   "line_item": {
    "answer": 0.7,
    "citations": 0.6
   },
   "all": {
-   "answer": 0.75,
-   "citations": 0.7
+   "answer": 0.825,
+   "citations": 0.775
   }
  },
  "search": {
