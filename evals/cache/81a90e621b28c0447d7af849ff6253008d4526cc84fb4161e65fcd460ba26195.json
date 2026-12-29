@@ -1,0 +1,1 @@
+{"text": "{\n  \"sql\": \"WITH x AS (SELECT document_id, number, vendor_gstin FROM invoices WHERE vendor = 'Blue Kite Stationery' AND issue_date >= '2026-02-01' AND issue_date < '2026-03-01') SELECT number AS answer, ARRAY[document_id] AS document_ids FROM x WHERE vendor_gstin IS NULL\",\n  \"field\": \"number\"\n}", "input_tokens": 619, "output_tokens": 94, "seconds": 1.712}

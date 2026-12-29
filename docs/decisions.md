@@ -32,3 +32,13 @@
 - **Under-training caught:** the bag-of-words model first failed to fit its own training data; its steps went from 100 to 600. Its dev score had been seen by then.
 - **Not repeatable to the digit:** DistilBERT trains on the Mac GPU, so another machine can differ. CI does not train.
 
+
+## Week 5
+- **Result on dev (40 questions):** 75% of answers and 70% of citations correct. Sums, counts and max answers are all correct; not-found is 1 of 4, risk 2 of 4. Table: `evals/ask.md`. The intervals are wide.
+- **The model judges one page at a time** and must quote the line it relies on. Invoice numbers come from the database. It still quotes tax or PO lines as a discount or vehicle number, so not-found is weak.
+- **Prompt fixes, from dev errors:** the first run scored 60%. An SQL example for one invoice's value and the quoting rule raised it to 75%. A further round of rules scored 70% (the model began reading "due" as the issue date) and was reverted.
+- **Search methods barely differ.** With vendor and month filters the pool is a few pages: keyword, vector and hybrid all score 77-79% recall@5. With the month filter off all fall to 20-26%, which mostly shows that none of them can find a month in printed dates, not which finds items better. Filtering does the work here.
+- **Paraphrases did not hurt keyword search:** with filters on it scored higher on paraphrased questions than on printed names, so this set does not show what vectors add.
+- **Scans still cost answers:** a dev lookup and a citation on a max question depend on scanned pages.
+- **SQL that reads no table is rejected,** so the model cannot type an answer into the query.
+- **Database port:** `FINLENS_DB_PORT` moves the compose database when 5432 is taken.

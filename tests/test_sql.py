@@ -38,7 +38,8 @@ _COUNT = ("SELECT count(*) AS answer, array_agg(r.document_id) AS document_ids F
           "JOIN documents d ON d.id = r.document_id")
 
 
-@pytest.mark.parametrize("query", [_SUM, _MAX, _COUNT])
+@pytest.mark.parametrize("query", [_SUM, _MAX, _COUNT,
+                                  "SELECT total AS answer, ARRAY[document_id] AS document_ids FROM invoices"])
 def test_guard_accepts_the_queries_questions_need(query):
     assert check_select(query) == query
 

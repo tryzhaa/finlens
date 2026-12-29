@@ -25,3 +25,5 @@ jobs:
         run: uv run python -m evals.run --replay --check
       - name: Masking and checks
         run: uv run python -m evals.protect
+      - name: Questions are still answered (saved replies and embeddings)
+        run: uv run python -m evals.ask --replay --check

@@ -1,0 +1,1 @@
+{"text": "{\n  \"sql\": \"SELECT vendor AS answer, ARRAY[document_id] AS document_ids FROM invoices WHERE number = 'PBS-2026-011'\",\n  \"field\": \"vendor\"\n}", "input_tokens": 613, "output_tokens": 45, "seconds": 0.879}

@@ -40,6 +40,21 @@ uv run python -m evals.run --replay
 uv run --group train python -m training.report
 ```
 
+## Ask questions
+
+Stored fields are answered with SQL, run by a login that cannot read personal data or write. Questions about
+what is printed on an invoice search its masked pages. Every answer cites a file and page, or says not found.
+Scores are in `evals/ask.md`. The scorer drops and rebuilds the schema `ask_eval`.
+
+```bash
+docker compose up -d
+ollama pull nomic-embed-text           # once
+DATABASE_URL=postgresql://postgres:finlens@localhost:5432/postgres uv run python -m evals.ask
+```
+
+If port 5432 is taken, start with `FINLENS_DB_PORT=5433 docker compose up -d` and use 5433 in the URL.
+Add `--replay --check` to use saved replies, as CI does.
+
 ## Changing the prompt or model
 
 CI replays saved model replies from `evals/cache/`. After a change, run `uv run python -m evals.run`

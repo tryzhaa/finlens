@@ -37,14 +37,16 @@ class ScriptedLLM:
     """Replies in order; a route, a query, or a page judgement decided by the page text."""
     model = "fake"
 
-    def __init__(self, *replies, page_word=None):
-        self.replies, self.page_word, self.calls = list(replies), page_word, []
+    def __init__(self, *replies, page_word=None, quote=None):
+        self.replies, self.page_word, self.quote, self.calls = list(replies), page_word, quote, []
 
     def complete(self, system, user, schema):
         self.calls.append((system, user, schema))
         if "found" in schema["properties"]:
             page = user.split("<page>")[1]
-            return Reply(json.dumps({"found": bool(self.page_word) and self.page_word in page}), 1, 1, 0.0)
+            found = bool(self.page_word) and self.page_word in page
+            quote = self.quote if self.quote is not None else self.page_word if found else ""
+            return Reply(json.dumps({"quote": quote, "found": found}), 1, 1, 0.0)
         return Reply(json.dumps(self.replies.pop(0)), 1, 1, 0.0)
 
 
@@ -154,3 +156,11 @@ def test_nothing_on_any_page_is_not_found(context):
     answer = run(context, "What discount was given on invoice MCS-2026-001?", TEXT)
     assert (answer.value, answer.sources) == (None, [])
     assert len(context.llm.calls) == 3  # the route, then each of its two pages
+
+
+@needs_db
+@pytest.mark.parametrize("quote", ["Discount 10%", "", "  "])
+def test_a_match_must_quote_a_line_that_is_on_the_page(context, quote):
+    answer = run(context, "What discount was given on invoice MCS-2026-001?", TEXT,
+                 page_word="Cloud hosting", quote=quote)
+    assert (answer.value, answer.sources) == (None, [])

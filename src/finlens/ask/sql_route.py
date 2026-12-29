@@ -20,11 +20,15 @@ Tables:
 Rules:
 - Return exactly two columns: answer, and document_ids, an array of the document_id of every invoice you
   considered. For "the largest" that is every invoice compared, not only the winner.
+- array_agg is only for queries that also use sum or count. To read a value of one invoice, select the
+  column and ARRAY[document_id].
 - Count exact duplicate copies once: use DISTINCT ON (number).
 - Sums and "the largest" cover currency = 'INR' only.
 - An invoice received more than once has two receipts for one document_id, or two rows with one number.
 - A year is 2026. No other tables, no SELECT *, no changes.
 Examples:
+The total on invoice ACM-2026-001:
+SELECT total AS answer, ARRAY[document_id] AS document_ids FROM invoices WHERE number = 'ACM-2026-001'
 Total billed by Acme in March 2026:
 SELECT sum(total) AS answer, array_agg(document_id) AS document_ids FROM (SELECT DISTINCT ON (number)
 document_id, total FROM invoices WHERE vendor = 'Acme' AND currency = 'INR'

@@ -1,0 +1,110 @@
+{
+ "types": {
+  "lookup": {
+   "answer": 0.8,
+   "citations": 0.8
+  },
+  "sum": {
+   "answer": 1.0,
+   "citations": 1.0
+  },
+  "count": {
+   "answer": 1.0,
+   "citations": 1.0
+  },
+  "max": {
+   "answer": 1.0,
+   "citations": 0.6666666666666666
+  },
+  "risk": {
+   "answer": 0.5,
+   "citations": 0.5
+  },
+  "not_found": {
+   "answer": 0.25,
+   "citations": 0.25
+  },
+  "line_item": {
+   "answer": 0.7,
+   "citations": 0.6
+  },
+  "all": {
+   "answer": 0.75,
+   "citations": 0.7
+  }
+ },
+ "search": {
+  "keyword | all filters | all": {
+   "recall": 0.7925396825396825,
+   "mrr": 0.9
+  },
+  "keyword | all filters | printed": {
+   "recall": 0.6822222222222223,
+   "mrr": 0.9
+  },
+  "vector | all filters | all": {
+   "recall": 0.7725396825396825,
+   "mrr": 1.0
+  },
+  "vector | all filters | printed": {
+   "recall": 0.6822222222222223,
+   "mrr": 1.0
+  },
+  "hybrid | all filters | all": {
+   "recall": 0.7925396825396825,
+   "mrr": 1.0
+  },
+  "hybrid | all filters | printed": {
+   "recall": 0.6822222222222223,
+   "mrr": 1.0
+  },
+  "keyword | month off | all": {
+   "recall": 0.19873015873015873,
+   "mrr": 0.4458333333333333
+  },
+  "keyword | month off | printed": {
+   "recall": 0.28888888888888886,
+   "mrr": 0.5666666666666667
+  },
+  "vector | month off | all": {
+   "recall": 0.2561904761904762,
+   "mrr": 0.4546825396825397
+  },
+  "vector | month off | printed": {
+   "recall": 0.2533333333333333,
+   "mrr": 0.41222222222222216
+  },
+  "hybrid | month off | all": {
+   "recall": 0.19857142857142857,
+   "mrr": 0.43928571428571433
+  },
+  "hybrid | month off | printed": {
+   "recall": 0.2333333333333333,
+   "mrr": 0.6619047619047619
+  },
+  "keyword | all filters | paraphrase": {
+   "recall": 0.9028571428571428,
+   "mrr": 0.9
+  },
+  "vector | all filters | paraphrase": {
+   "recall": 0.8628571428571428,
+   "mrr": 1.0
+  },
+  "hybrid | all filters | paraphrase": {
+   "recall": 0.9028571428571428,
+   "mrr": 1.0
+  },
+  "keyword | month off | paraphrase": {
+   "recall": 0.10857142857142858,
+   "mrr": 0.325
+  },
+  "vector | month off | paraphrase": {
+   "recall": 0.259047619047619,
+   "mrr": 0.49714285714285716
+  },
+  "hybrid | month off | paraphrase": {
+   "recall": 0.1638095238095238,
+   "mrr": 0.21666666666666665
+  }
+ }
+}

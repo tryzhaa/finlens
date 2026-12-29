@@ -32,7 +32,8 @@ class Context:
 
 
 ROUTE_SYSTEM = """You send a question about invoices to one of two places.
-"sql": it is answered from these stored fields: invoice number, vendor, vendor GSTIN, issue date, due date,
+"sql": it is answered from these stored fields: invoice number, vendor (including "which vendor issued
+this invoice"), vendor GSTIN, issue date, due date,
 currency, subtotal, CGST, SGST, IGST, total, PO number, and how many times a file was received. This covers
 totals, sums, counts, the largest, duplicates, missing values and dates.
 "text": anything else, such as which items an invoice includes, or a discount, warranty, SWIFT code,

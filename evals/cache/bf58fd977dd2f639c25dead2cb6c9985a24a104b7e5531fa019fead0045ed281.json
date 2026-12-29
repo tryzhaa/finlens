@@ -1,0 +1,1 @@
+{"text": "{\n  \"sql\": \"SELECT count(DISTINCT number) AS answer, array_agg(document_id) AS document_ids FROM invoices WHERE vendor = 'Monsoon Cloud Services' AND issue_date >= '2026-04-01' AND issue_date < '2026-05-01'\",\n  \"field\": \"issue_date\"\n}", "input_tokens": 621, "output_tokens": 77, "seconds": 1.438}

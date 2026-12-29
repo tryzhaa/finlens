@@ -10,3 +10,5 @@ data/out/
 data/invoices/
 evals/last_run.json
 models/
+evals/ask_last_run.json
+evals/ask_sql.log
