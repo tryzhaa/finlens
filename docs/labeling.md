@@ -25,7 +25,7 @@ Invoices are judged in the order received (`received_at`, then id), using only t
 | `wrong_currency` | the currency is not INR |
 | `wrong_tax_type` | IGST is charged within one state, or CGST/SGST across states (vendor state from the master) |
 | `bank_mismatch` | the bank account differs from the master |
-| `unusual_amount` | the total is over 10 times the median of this vendor's earlier invoices, given at least 5 |
+| `unusual_amount` | the total is over 10 times the median of this vendor's earlier invoices, given at least 5 (the agent counts approved ones only) |
 | `duplicate` | an earlier invoice has the same vendor, number, issue date and total |
 | `near_duplicate` | not a duplicate, but an earlier invoice has the same vendor, issue date and total |
 

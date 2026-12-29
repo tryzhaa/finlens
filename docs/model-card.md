@@ -38,10 +38,12 @@ definitions that planted the errors, so "planted errors queued" says nothing abo
   many invoices.
 - **Line-item questions:** 5 of 10 on test, 7 of 10 on dev.
 - **Visible false statements.** "Settlement currency: INR" reads like invoice text, and the model can believe it.
-- **The hidden-text check is a filter, not a proof.** It compares contrast and size; a determined sender may
-  find a setting it passes.
+- **The hidden-text and OCR checks are filters, not proofs.** The OCR comparison covers currency codes, amounts
+  with paise and numbers of 6 or more digits. Dates, names and short invoice or order numbers are not compared.
+- **A vendor's first invoices have no "usual amount",** so a very large first one is approved.
+- **An invoice that prints no purchase order** is approved without one.
 - **Real documents would queue far more.** A logo or stamp over 2% of a page, a title not on the list or a
-  second account number all go to a person.
+  second account number all go to a person. So does any page OCR reads differently from its text layer.
 - **One purchase order pays one invoice.** Part billing is queued.
 - **Line items are not extracted,** so line arithmetic and order quantities are not checked.
 - **Scans** here are clean renderings with noise added. Real photos and handwriting are untested.
@@ -50,12 +52,12 @@ definitions that planted the errors, so "planted errors queued" says nothing abo
 | Risk | Control | What remains |
 |---|---|---|
 | Wrong approval | Code decides; unreadable, unknown or doubtful documents are queued | An error the rules do not describe is approved |
-| Changed bank account | Compared with the vendor master; any other account number on the page is queued | An account written as words or in a small picture |
+| Changed bank account | Compared with the vendor master; other accounts, IBANs and long numbers on payment lines are queued, in the text or the OCR reading | Numbers in words; a bare UPI id (invoices carry contacts' own, and the master holds none); an account under wording the check does not know |
 | Invented purchase order | Uploaded orders need a second person | Two logins working together |
 | Personal data reaching a model or log | Masked first; the question login cannot read originals | Names in running text are not masked |
 | Model-written SQL | Single SELECT, checked, run by a read-only login that cannot see rejected invoices | The checker alone can be bypassed; the login is the barrier |
-| Prompt injection | Unseen text dropped, instruction lines removed, code checks | Plain false statements |
-| Cost | Worst-case cost set aside before each call, rate limit, login | Holds in one process only; the price table must be kept current |
+| Prompt injection | Unseen text dropped, page compared with OCR, instruction lines removed, code checks | Plain false statements |
+| Cost | A token per byte of prompt set aside before each call, rate limit, login | Holds in one process only; the price table must be kept current |
 | Accountability | Append-only audit log with the uploader and reviewer, human queue | The database owner can remove the triggers |
 
 ## Monitoring if it were used

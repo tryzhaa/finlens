@@ -24,6 +24,9 @@ Not yet done: these steps need your AWS account and cost money. Everything runs 
 6. `docker compose -f docker-compose.yml -f deploy/compose.public.yml --profile app up -d --build`
 7. Check `https://<domain>` from a signed-out browser.
 
+Upgrading a database from before the review fixes: purchase orders accepted then came from uploads with no
+second person, so check the `purchase_orders` table.
+
 Limits to set as well: a monthly spend limit on the model account (the app's daily cap rests on its own price
 table and holds within one API process), and stop the instance when the demo is not needed. Never publish the
 API's port: it trusts the visitor address the web page passes on.

@@ -130,9 +130,11 @@ keys are set (`uv sync --group tracing`). `FINLENS_DAILY_CAP_USD` stops hosted c
 ## Prompt injection
 
 Invoices are untrusted. Text a person would not see (covered, faint, tiny, the colour of its background) is
-dropped and reported, as are annotations, pictures on a text page and lines that address a model. Code makes
-the approval decision. In `evals/injection.md`, 36 attacks that work undefended succeed 17% of the time with
-the defences on; all of those left are visible text. 48 more are stopped by code checks alone.
+dropped and reported, as are annotations, pictures on a text page and lines that address a model. Each page is
+also rendered and read with OCR, and an invoice is queued when its figures or currency differ from the text
+layer. These are filters, not proofs. Code makes the approval decision. In `evals/injection.md`, 36 attacks
+(94% succeed undefended) succeed 14% of the time with the defences on; all of those left are visible text.
+48 more are stopped by code checks alone.
 
 ## Changing the prompt or model
 

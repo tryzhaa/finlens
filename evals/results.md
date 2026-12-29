@@ -1,6 +1,6 @@
 # Results
 
-Field accuracy over invoices, with a 95% interval. Scans count as wrong until OCR is added.
+Field accuracy over invoices, with a 95% interval. Rows with 0 scans were read with OCR; in earlier rows scans were not read and count as wrong.
 Limits: synthetic documents, and the prompt was tuned on dev. Test uses the same layouts as dev (T5, T6),
 so it measures new documents in familiar layouts, not unseen layouts.
 

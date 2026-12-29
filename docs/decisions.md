@@ -96,3 +96,17 @@ errors and attacks its author had thought of.
   and attacks that never worked were counted.
 - **Test was not rerun.** It has been seen, so a new number would not be a frozen-test result. A new set of
   unseen layouts and question wordings is the next honest measurement.
+
+## Second review
+A second fresh review got round several of the first fixes.
+- **Hidden text and false character maps.** Filtering hidden words one trick at a time failed. Each page is now
+  also read with OCR, and figures and currency codes must agree with the text layer.
+- **Payment details** are looked for on any line about paying, however the number is spaced. A bare UPI id
+  passes: clean invoices print a contact's own, and the vendor master holds none to compare with.
+- **Long numbers** after labels such as PO, Invoice or Ack are no longer masked.
+- **Records:** upgrading an old database no longer approves queued or rejected rows; a resent file changes
+  neither an approval nor a rejection.
+- Also fixed: rendering a huge page, the spend cap's token estimate, embedding inside the lock, more PO labels,
+  a dropped tax followed by words, coloured text treated as hidden, and filenames with underscores.
+- **Measured on dev after these:** catch rate 100%, clean invoices queued 11.5% (0% of text PDFs), questions 92%,
+  injection 14%. These checks and the dev documents share one generator, so real documents would queue more.
