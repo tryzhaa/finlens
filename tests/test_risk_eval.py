@@ -1,5 +1,4 @@
 import pytest
-
 from evals.risk import check_regression, summarise_risk
 
 
