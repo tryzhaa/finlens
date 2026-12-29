@@ -37,16 +37,19 @@ class Extraction:
     vault: dict = field(default_factory=dict)  # placeholder -> (kind, original)
 
 
-def _restore(data: InvoiceFields, masked: Masked) -> dict:
+def _restore(data: InvoiceFields, masked: Masked, text: str) -> dict:
     """Put originals back, using what the code knows for certain over what the model wrote."""
     accounts = [value for kind, value in masked.vault.values() if kind == "BANK_ACCOUNT"]
     chosen = unmask(data.bank_account, masked.vault)
-    po_number = data.po_number
+    # Invoice and order numbers are not personal. One masked for being long goes back as printed.
+    plain = {token: entry for token, entry in masked.vault.items() if entry[0] == "LONG_NUMBER"}
+    number, po_number = (unmask(v, plain) or v for v in (data.number, data.po_number))
     return {
+        "number": number,
         "vendor_gstin": unmask(data.vendor_gstin, masked.vault),
         # With one labelled account on the page there is nothing for the model to choose.
         "bank_account": accounts[0] if len(accounts) == 1 else chosen if chosen in accounts else None,
-        "po_number": po_number if po_number and printed(po_number, masked.text) else None,
+        "po_number": po_number if po_number and printed(po_number, text) else None,
     }
 
 
@@ -64,7 +67,7 @@ def extract(text: str, llm) -> Extraction:
         seconds += reply.seconds
         try:
             data = InvoiceFields.model_validate(json.loads(reply.text))
-            data = data.model_copy(update=_restore(data, masked))
+            data = data.model_copy(update=_restore(data, masked, text))
             return Extraction(data, attempt, None, tokens_in, tokens_out, seconds, masked.vault)
         except (json.JSONDecodeError, ValidationError) as problem:
             error = str(problem)[:500]

@@ -95,3 +95,13 @@ CREATE OR REPLACE TRIGGER audit_rows BEFORE UPDATE OR DELETE ON audit_log
     FOR EACH ROW EXECUTE FUNCTION audit_is_append_only();
 CREATE OR REPLACE TRIGGER audit_truncate BEFORE TRUNCATE ON audit_log
     FOR EACH STATEMENT EXECUTE FUNCTION audit_is_append_only();
+
+-- The status column arrived with 'approved' as its default. Put right any row that no one approved.
+UPDATE invoices i SET status = CASE WHEN EXISTS (SELECT 1 FROM reviews r WHERE r.file_hash = d.file_hash
+                                                 AND r.status = 'pending') THEN 'queued' ELSE 'rejected' END
+FROM documents d
+WHERE d.id = i.document_id AND i.status = 'approved'
+  AND EXISTS (SELECT 1 FROM reviews r WHERE r.file_hash = d.file_hash AND r.status IN ('pending', 'rejected'))
+  AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.file_hash = d.file_hash AND r.status = 'approved')
+  AND NOT EXISTS (SELECT 1 FROM audit_log a WHERE a.file_hash = d.file_hash
+                  AND a.event IN ('approved', 'review_approved'));

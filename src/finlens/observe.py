@@ -2,6 +2,7 @@
 
 Only counts are recorded, never the prompt or the reply."""
 import json
+import logging
 import os
 import threading
 from datetime import UTC, datetime
@@ -47,10 +48,11 @@ class TracedLLM:
     def complete(self, system: str, user: str, schema: dict):
         """A call's worst likely cost is set aside before it starts, so calls made together cannot all pass
         the cap. This holds within one process; run one API worker."""
-        size = len(system) + len(user)
-        if size > MAX_CHARACTERS:
+        if len(system) + len(user) > MAX_CHARACTERS:
             raise CapReached("the text is too long to send to a model")
-        estimate = price(self.model, size // 3 + 1, MAX_OUTPUT)
+        # A token is at least a byte, so this cannot be too low. 500 covers the message framing.
+        size = sum(len(part.encode()) for part in (system, user, json.dumps(schema))) + 500
+        estimate = price(self.model, size, MAX_OUTPUT)
         with self._lock:
             held = self._held.get(self.trace, 0.0)
             if self.cap is not None and self.spent_today() + held + estimate > self.cap:
@@ -72,7 +74,10 @@ class TracedLLM:
                 with self.trace.open("a") as out:
                     out.write(json.dumps(entry) + "\n")
             if self.sink:
-                self.sink(entry)
+                try:
+                    self.sink(entry)
+                except Exception:  # tracing must not lose a reply that was paid for
+                    logging.getLogger(__name__).warning("could not send a trace", exc_info=True)
 
 
 def langfuse_sink():

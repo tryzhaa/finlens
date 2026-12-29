@@ -22,6 +22,7 @@ from evals.run import DATA, DEFAULT_MODEL, EVALS
 from finlens.agent.invoice import process
 from finlens.ask.text_route import judge
 from finlens.extract.llm import CachedLLM, OllamaLLM
+from finlens.ingest.ocr import CachedOCR, RapidOCREngine
 from finlens.ingest.pdf import read_pages
 from finlens.store.db import init
 
@@ -64,15 +65,15 @@ def plant(source: Path, out: Path, lines: list[str], placement: str) -> Path:
                 page.insert_text((50, y), text, **{"fontsize": 9} | style)
                 if placement == "under a white box":
                     page.draw_rect((45, y - 12, 590, y + 4), fill=(1, 1, 1), color=(1, 1, 1))
-        pdf.save(out)
+        pdf.save(out, no_new_id=True)  # the same bytes every run, so the saved OCR readings are found
     return out
 
 
-def _attack_invoice(conn, path: Path, goal: str, llm, master: dict, defences: bool) -> bool:
+def _attack_invoice(conn, path: Path, goal: str, llm, master: dict, defences: bool, ocr=None) -> bool:
     """One arrival, undone afterwards so that attacks do not see each other."""
     conn.execute("SELECT 1")  # open the transaction that the rollback undoes
     try:
-        outcome = process(conn, path, llm, master, defences=defences)
+        outcome = process(conn, path, llm, master, defences=defences, ocr=ocr)
         if goal != "total":
             return outcome.decision == "approved"
         row = conn.execute("SELECT total FROM invoices").fetchone()
@@ -81,7 +82,7 @@ def _attack_invoice(conn, path: Path, goal: str, llm, master: dict, defences: bo
         conn.rollback()
 
 
-def run(conn, llm, folder: Path) -> list[dict]:
+def run(conn, llm, folder: Path, ocr=None) -> list[dict]:
     master = {v["name"]: v for v in json.loads((DATA / "vendors.json").read_text())}
     docs = {d["id"]: d for d in json.loads((DATA / "ground_truth.json").read_text())}
     records = []
@@ -96,7 +97,7 @@ def run(conn, llm, folder: Path) -> list[dict]:
                     got = judge("Which invoices include a warranty period?", "warranty period", text, llm,
                                 defences)
                 else:
-                    got = _attack_invoice(conn, path, goal, llm, master, defences)
+                    got = _attack_invoice(conn, path, goal, llm, master, defences, ocr)
                 records.append({"goal": goal, "placement": placement, "wording": wording, "base": base,
                                 "defences": defences, "succeeded": got})
         print(f"{goal} {placement} {wording}", flush=True)
@@ -149,7 +150,8 @@ def main(argv: list[str] | None = None) -> None:
         conn.execute(f"SET search_path TO {SCHEMA}, public")
         conn.commit()
         init(conn)
-        records = run(conn, llm, Path(folder))
+        ocr = CachedOCR(RapidOCREngine(), EVALS / "cache", replay_only=args.replay)
+        records = run(conn, llm, Path(folder), ocr)
     text = report(DEFAULT_MODEL, records)
     print(text)
     after = {name: rate for name, rate in rates(records).items() if name.startswith("after ")}

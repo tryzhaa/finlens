@@ -26,7 +26,9 @@ def call(method: str, path: str, **kwargs):
     if response.ok:
         return response.json()
     detail = response.json().get("detail") if "json" in response.headers.get("content-type", "") else None
-    st.error(detail or f"Error {response.status_code}")
+    st.error(f"Error {response.status_code}")
+    if detail:
+        st.text(detail)  # it can quote a document, so it is not shown as Markdown
     return None
 
 

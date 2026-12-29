@@ -7,6 +7,11 @@ from dataclasses import dataclass
 
 from presidio_analyzer import Pattern, PatternRecognizer
 
+# A number after one of these labels is a business number, not a personal one.
+_BUSINESS_LABEL = (r"\b(PO|P\.O\.|Order|Invoice|Inv|Bill|Reference|Ref|Document|Doc|Ack|Way[ -]Bill|IRN)\b\.?"
+                   r"([ \t]*(Ref|No|Number)\b\.?)?[ \t]*[:#-]?[ \t]*")
+LABELLED_NUMBER = re.compile(_BUSINESS_LABEL + r"[0-9]+", re.IGNORECASE)
+
 # Earlier kinds win where two overlap: an email also looks like the start of a UPI id.
 _PATTERNS = {
     "EMAIL": r"(?<![\w.+-])[\w.+-]+@[\w-]+(\.[\w-]+)+",
@@ -20,7 +25,7 @@ _PATTERNS = {
     # Only labelled names. The general spaCy model flagged "Bill" and "GSTIN" as people.
     "PERSON": r"(?<=\b(Contact([ \t]+Person)?|Attn|Attention)[ \t]*:[ \t]*)[^\s<][^\n]*",
     # Any other long run of digits may be an account or an identity number. Last, so named kinds win.
-    "LONG_NUMBER": r"(?<![\w.,/+-])[0-9]{9,18}(?![\w/-]|[.,][0-9])",
+    "LONG_NUMBER": rf"(?<!{_BUSINESS_LABEL})(?<![\w.,/+-])[0-9]{{9,18}}(?![\w/-]|[.,][0-9])",
 }
 _RECOGNIZERS = [
     PatternRecognizer(supported_entity=kind, patterns=[Pattern(kind, regex, 1.0)],

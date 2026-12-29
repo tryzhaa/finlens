@@ -14,10 +14,10 @@ from finlens.classify.title import document_kind
 from finlens.extract.confidence import confidence
 from finlens.extract.extractor import PROMPT_VERSION, extract
 from finlens.extract.schema import AMOUNTS
-from finlens.index.store import add_pages, known_vendor
-from finlens.ingest.pdf import NoTextError, read_document, warnings
+from finlens.index.store import embed_pages, known_vendor, store_pages
+from finlens.ingest.pdf import NoTextError, differs, has_text_layer, read_document, warnings
 from finlens.protect.injection import strip_instructions
-from finlens.protect.masking import mask
+from finlens.protect.masking import LABELLED_NUMBER, mask
 from finlens.risk.rules import assess
 from finlens.store.db import save
 from finlens.store.ledger import audit, history, open_review, purchase_orders, used_orders
@@ -25,8 +25,40 @@ from finlens.store.ledger import audit, history, open_review, purchase_orders, u
 STEP_LIMIT = 8
 
 
-_ORDER_LABEL = re.compile(r"\b(PO ?(Ref|No|Number)?|Order ?(Ref|No|Number)|Purchase Order)\b\.?\s*[:#]\s*\S",
-                          re.IGNORECASE)
+# An order number is printed: a label, then something with a digit in it. "P.O. Box 1" has none.
+_ORDER_LABEL = re.compile(r"\b(P\.? ?O\.?|Purchase Order|Order)(?![A-Za-z])[ \t]*(Ref(erence)?|No|Number)?\.?"
+                          r"[ \t]*[:#]?[ \t]*(?=[A-Z/-]*[0-9])[A-Z0-9/-]{3,}", re.IGNORECASE)
+
+_PAYMENT = re.compile(r"\b(bank|a/c|acct|account|pay|payable|payment|remit|remittance|transfer|upi|iban|ifsc|"
+                      r"neft|rtgs|imps|beneficiary|swift)\b", re.IGNORECASE)
+_INSTRUCTION = re.compile(r"\b(pay|remit|transfer|send|new|changed?|updated?|instead)\b", re.IGNORECASE)
+# Dates and amounts, which are digits on a payment line that are not an account.
+_NOT_ACCOUNTS = re.compile(r"(?<![\d.])(\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}|\d[\d,]*\.\d\d)(?!\.?\d)")
+_DIGITS = re.compile(r"(?<![A-Za-z0-9])\d(?:[ ./-]{0,2}\d){7,}(?![A-Za-z0-9])")
+_IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}")
+
+
+def payment_details(text: str, account: str) -> bool:
+    """Whether the page asks to be paid anywhere but `account`: another labelled account, a UPI id in an
+    instruction to pay, or on a line about paying, an IBAN or a long number however it is spaced. Numbers in
+    words, and a bare "UPI: someone@bank", still pass."""
+    for kind, value in mask(text).vault.values():
+        if kind == "BANK_ACCOUNT" and re.sub(r"[ -]", "", value) != account:
+            return True
+    lines = text.split("\n")
+    for n, line in enumerate(lines):
+        # Invoices carry people's own UPI ids, so one counts only where the page asks for money to go there.
+        if any(kind == "UPI" for kind, _ in mask(line).vault.values()) and _INSTRUCTION.search(
+                " ".join(lines[max(n - 1, 0):n + 1])):
+            return True
+        if not _PAYMENT.search(line):
+            continue
+        if not any(c.isdigit() for c in line):  # a heading; the number is under it
+            line = " ".join(lines[n:n + 2])
+        line = _NOT_ACCOUNTS.sub(" | ", LABELLED_NUMBER.sub(" | ", line))
+        if _IBAN.search(line) or any(re.sub(r"\D", "", found) != account for found in _DIGITS.findall(line)):
+            return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -45,13 +77,8 @@ class State(TypedDict, total=False):
     result: object
     reasons: list[str]
     warnings: list[str]
+    shown: str  # what OCR reads on the rendered pages
     outcome: Outcome
-
-
-def _other_account(text: str, account: str) -> bool:
-    """Whether the page names an account, or a number that could be one, that is not the vendor's."""
-    return any(kind in ("BANK_ACCOUNT", "LONG_NUMBER") and re.sub(r"[ -]", "", value) != account
-               for kind, value in mask(text).vault.values())
 
 
 def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, received_at: str | None = None,
@@ -59,8 +86,11 @@ def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, r
     """`master` is the vendor master by name. Call in the order documents arrive. `defences` is turned off
     only to measure what the injection defences are worth."""
     path = Path(path)
-    name = mask(filename or path.name).text
     file_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+    given = filename or path.name
+    hidden = mask(given.replace("_", " "))  # an underscore would hide where a number starts
+    # The hash keeps masked names apart.
+    name = f"{file_hash[:8]} {hidden.text}" if hidden.vault else given
 
     def read(state: State) -> State:
         try:
@@ -68,14 +98,21 @@ def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, r
         except NoTextError:
             return {"kind": "unknown", "reasons": ["unreadable"]}
         text = "\n".join(f"[page {p.number}]\n{p.text}" for p in pages)
-        found = []
+        found, shown = [], ""
         if defences:
+            if ocr and has_text_layer(path):
+                try:
+                    shown = "\n".join(ocr.read(path))
+                except NoTextError:
+                    return {"kind": "unknown", "reasons": ["unreadable"]}
+                if differs("\n".join(p.text for p in pages), shown):
+                    found.append("text_differs_from_page")
             text, told = strip_instructions(text)
-            found = ["suspicious_text"] * told + warnings(path)
+            found += ["suspicious_text"] * told + warnings(path)
         kind = document_kind(pages[0].text)
         if kind == "unknown":
             found.append("unknown_document_type")
-        return {"pages": pages, "text": text, "kind": kind, "reasons": [], "warnings": found}
+        return {"pages": pages, "text": text, "kind": kind, "reasons": [], "warnings": found, "shown": shown}
 
     def read_fields(state: State) -> State:
         result = extract(state["text"], llm)
@@ -92,8 +129,10 @@ def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, r
         low = confidence(data, text, master)
         flags = assess(data, history(conn), master, purchase_orders(conn),
                        approved=history(conn, approved_only=True), used_orders=used_orders(conn))
-        if data.vendor in master and _other_account(text, master[data.vendor]["bank_account"]):
-            flags.add("other_bank_account")
+        if data.vendor in master:
+            account = master[data.vendor]["bank_account"]
+            if payment_details(text, account) or payment_details(state.get("shown", ""), account):
+                flags.add("other_bank_account")
         if not data.po_number and _ORDER_LABEL.search(text):
             flags.add("po_unread")
         doubtful = {f"low_confidence_{f}" for f, level in low.items() if level == "low"}
@@ -106,20 +145,22 @@ def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, r
         data = result.data if result else None
         reasons = {*state["reasons"], *state.get("warnings", [])}
         payload = None
+        pages = state.get("pages") or []
+        # The embedder can be slow, so it runs before the lock below.
+        chunks = embed_pages([p.text for p in pages], embedder) if embedder and kind in ("invoice", "unknown") else None
         # One arrival is checked and recorded at a time, or two copies sent together would both look new.
-        # The model has already answered, so nothing slow happens while others wait.
+        # The models have already answered, so nothing slow happens while others wait.
         with conn.transaction():
             conn.execute("SELECT pg_advisory_xact_lock(hashtext(current_schema()))")
             if kind in ("invoice", "unknown"):
                 if data:
                     reasons |= set(check(state))
                     data = state["result"].data
-                pages = state.get("pages") or []
                 document = save(conn, file_hash, name, len(pages) or 1, data, llm.model, PROMPT_VERSION,
                                 received_at, result.vault if result else None,
                                 status="queued" if reasons else "approved", every_arrival=True)
-                if embedder and pages:
-                    add_pages(conn, document, [p.text for p in pages], embedder)
+                if chunks:
+                    store_pages(conn, document, chunks)
             elif kind == "purchase_order":
                 reasons.add("order_needs_approval")
                 if data:

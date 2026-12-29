@@ -36,11 +36,12 @@ def save(conn: Connection, file_hash: str, filename: str, pages: int, fields: In
                 "INSERT INTO pii (document_id, token, kind, value) VALUES (%s, %s, %s, %s) "
                 "ON CONFLICT (document_id, token) DO UPDATE SET kind = excluded.kind, value = excluded.value",
                 (document_id, token, kind, value))
-        if fields:
-            old = conn.execute("SELECT status FROM invoices WHERE document_id = %s", (document_id,)).fetchone()
-            # A copy arriving later does not take back an approval.
+        old = conn.execute("SELECT status FROM invoices WHERE document_id = %s", (document_id,)).fetchone()
+        old = old and old[0]
+        # A copy arriving later changes neither what was approved nor a person's decision.
+        if fields and not (every_arrival and old == "approved"):
             values = {"document_id": document_id, **fields.model_dump(),
-                      "status": "approved" if old and old[0] == "approved" else status}
+                      "status": old if old in ("approved", "rejected") else status}
             conn.execute("DELETE FROM invoices WHERE document_id = %s", (document_id,))
             conn.execute(
                 sql.SQL("INSERT INTO invoices ({}) VALUES ({})").format(

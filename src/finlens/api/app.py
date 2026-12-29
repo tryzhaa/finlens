@@ -4,6 +4,7 @@ Every route but /health needs a login. Each request opens its own database conne
 import os
 import secrets
 import tempfile
+import threading
 import time
 import urllib.error
 from collections import defaultdict, deque
@@ -75,6 +76,7 @@ def create_app(settings: Settings) -> FastAPI:
     recent: dict[str, deque] = defaultdict(deque)
 
     failures: dict[str, deque] = defaultdict(deque)
+    counting = threading.Lock()  # requests run in threads and share the two tables above
 
     def within(window: deque, now: float) -> deque:
         while window and now - window[0] > 60:
@@ -85,20 +87,21 @@ def create_app(settings: Settings) -> FastAPI:
         # The web page passes the visitor's address on. The API itself is not public.
         address = request.headers.get("x-forwarded-for", "").split(",")[-1].strip() or (
             request.client.host if request.client else "")
-        now = time.monotonic()
-        for known in [a for a, w in failures.items() if not within(w, now)]:
-            del failures[known]
-        # Guesses are limited by where they come from, so they cannot lock a user out from elsewhere.
-        if len(failures.get(address, ())) >= FAILED_LOGINS:
-            raise HTTPException(429, "too many wrong logins, wait a minute")
-        expected = settings.users.get(given.username, "")
-        if not (secrets.compare_digest(given.password.encode(), expected.encode()) and expected):
-            failures[address].append(now)
-            raise HTTPException(401, "wrong name or password", {"WWW-Authenticate": "Basic"})
-        calls = within(recent[given.username], now)
-        if len(calls) >= settings.requests_per_minute:
-            raise HTTPException(429, "too many requests, wait a minute")
-        calls.append(now)
+        with counting:
+            now = time.monotonic()
+            for known in [a for a, w in failures.items() if not within(w, now)]:
+                del failures[known]
+            # Guesses are limited by where they come from, so they cannot lock a user out from elsewhere.
+            if len(failures.get(address, ())) >= FAILED_LOGINS:
+                raise HTTPException(429, "too many wrong logins, wait a minute")
+            expected = settings.users.get(given.username, "")
+            if not (secrets.compare_digest(given.password.encode(), expected.encode()) and expected):
+                failures[address].append(now)
+                raise HTTPException(401, "wrong name or password", {"WWW-Authenticate": "Basic"})
+            calls = within(recent[given.username], now)
+            if len(calls) >= settings.requests_per_minute:
+                raise HTTPException(429, "too many requests, wait a minute")
+            calls.append(now)
         return given.username
 
     Login = Annotated[str, Depends(user)]
@@ -115,7 +118,9 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.middleware("http")
     async def small_bodies(request: Request, call_next):
-        # Refused before anything is read. A body without a length is limited by the proxy.
+        # Refused before anything is read, login or not.
+        if request.method == "POST" and "content-length" not in request.headers:
+            return JSONResponse({"detail": "say how long the request is"}, 411)
         length = request.headers.get("content-length", "0")
         if not length.isdigit() or int(length) > MAX_BYTES + 100_000:
             return JSONResponse({"detail": "the request is too large"}, 413)

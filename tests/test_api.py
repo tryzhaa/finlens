@@ -146,3 +146,8 @@ def test_bad_user_lists_are_refused(users):
 def test_no_users_no_start():
     with pytest.raises(ValueError):
         create_app(Settings(database_url="x", users={}, vendors={}, llm=None, embedder=None))
+
+
+def test_an_upload_that_does_not_say_its_length_is_refused(app):
+    response = app().post("/documents", content=iter([b"x" * 10]), headers={"content-type": "multipart/form-data"})
+    assert response.status_code == 411

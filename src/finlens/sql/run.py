@@ -35,6 +35,13 @@ def grant(conn: Connection, schema: str) -> None:
     conn.execute(sql.SQL("DROP POLICY IF EXISTS not_rejected ON {}").format(table))
     conn.execute(sql.SQL("CREATE POLICY not_rejected ON {} FOR SELECT TO {} USING (status <> 'rejected')")
                  .format(table, role))
+    # Nor the files and arrivals behind one.
+    for name, column in (("documents", "id"), ("receipts", "document_id")):
+        other = sql.SQL("{}.{}").format(space, sql.Identifier(name))
+        conn.execute(sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(other))
+        conn.execute(sql.SQL("DROP POLICY IF EXISTS not_rejected ON {}").format(other))
+        conn.execute(sql.SQL("CREATE POLICY not_rejected ON {} FOR SELECT TO {} USING ({} IN "
+                             "(SELECT document_id FROM {}))").format(other, role, sql.Identifier(column), table))
     conn.commit()
 
 

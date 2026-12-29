@@ -23,7 +23,7 @@ def confidence(fields, text: str, vendors: dict) -> dict[str, str]:
             supported[name] = True
         elif name in ("cgst", "sgst", "igst") and value == 0:
             # Zero is right only if no line for this tax shows an amount.
-            charged = re.findall(rf"(?im)\b{name}\b.*?([0-9]+\.[0-9]{{2}})\s*$", plain)
+            charged = re.findall(rf"(?i)\b{name}\b[^\n]*?([0-9]+\.[0-9]{{2}})(?![0-9%])", plain)
             supported[name] = adds_up and not any(float(amount) for amount in charged)
         elif name in AMOUNTS:
             supported[name] = adds_up and (value == 0 or printed(f"{value:.2f}", plain))

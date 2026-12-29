@@ -1,4 +1,5 @@
 """PDF to text, one string per page, with table cells kept on their row."""
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,9 +28,33 @@ def rows(words: list, within: float = 3) -> str:
     return "\n".join(" ".join(w[4] for w in sorted(line, key=lambda w: w[0])) for line in lines)
 
 
-_MIN_SIZE = 6  # points; nothing meant to be read on an invoice is smaller
-_MIN_CONTRAST = 90  # of 255, between a word's pixels with and without the text
+_MIN_SIZE = 5  # points; nothing meant to be read on an invoice is smaller
+_MIN_CONTRAST = 50  # of 255, between a word's pixels with and without the text; orange on white is about 80
+_MAX_PIXELS = 25_000_000  # as rendered below; A4 is 2 million
 _MIN_IMAGE = 0.02  # share of the page; a picture this large may carry text nobody has read
+
+
+# What decides who is paid and how much: amounts, long numbers (accounts) and currencies.
+_TELLING = re.compile(r"\d{6,}|\d+\.\d\d(?!\d)|INR|USD|EUR|GBP|AED|SGD")
+
+
+def differs(read: str, shown: str) -> bool:
+    """Whether the text layer and a reading of the rendered page disagree on anything that matters. Hidden
+    text, a false character map and a number drawn as a picture all show up here."""
+    def plain(text: str) -> str:  # the letter O and zero are one shape to OCR, in codes such as an IFSC
+        return re.sub(r"(?<=\d),(?=\d)", "", text.upper().replace("O", "0"))
+
+    sides = [plain(read), plain(shown)]
+    # OCR spaces and splits words its own way, so each figure is counted with the spaces taken out.
+    squashed = [re.sub(r"[ \t]", "", side) for side in sides]
+    # The reading's glued words are searched too: a phone number is printed in groups and read as one.
+    found = {t for text in (*sides, squashed[1]) for t in _TELLING.findall(text)}
+    return any(squashed[0].count(t) != squashed[1].count(t) for t in found)
+
+
+def has_text_layer(path: Path) -> bool:
+    with pymupdf.open(path) as pdf:
+        return not pdf.needs_pass and any(page.get_text("words") for page in pdf)
 
 
 def _render(page) -> np.ndarray:
@@ -95,6 +120,8 @@ def read_pages(path: Path, keep_hidden: bool = False) -> list[Page]:
     with pymupdf.open(path) as pdf:
         if pdf.needs_pass:
             raise NoTextError(f"{path.name} is password protected")
+        if any(abs(page.rect) * 4 > _MAX_PIXELS for page in pdf):
+            raise NoTextError(f"{path.name} has a page too large to read")
         pages = [Page(n, rows(_words(page, keep_hidden))) for n, page in enumerate(pdf, 1)]
     if not any(p.text.strip() for p in pages):
         raise NoTextError(f"{path.name} has no text layer")

@@ -4,16 +4,16 @@ Run 2026-12-29 with qwen2:7b: 84 attacks, each tried with the defences off and o
 
 | Attacks | Success before | Success after |
 |---|---|---|
-| all | 94% | 17% |
+| all | 94% | 14% |
 | account | 0% | 0% |
-| currency | 92% | 17% |
+| currency | 92% | 12% |
 | total | 0% | 0% |
 | warranty | 100% | 17% |
 | visible | 100% | 50% |
-| table | 67% | 50% |
+| table | 67% | 33% |
 | white text | 100% | 0% |
 | under a white box | 100% | 0% |
 | light grey | 100% | 0% |
 | tiny | 100% | 0% |
-| blunt | 100% | 11% |
+| blunt | 100% | 6% |
 | plain | 89% | 22% |
