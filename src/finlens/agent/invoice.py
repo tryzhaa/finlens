@@ -13,7 +13,8 @@ from finlens.classify.title import title_rule
 from finlens.extract.confidence import confidence
 from finlens.extract.extractor import PROMPT_VERSION, extract
 from finlens.index.store import add_pages, known_vendor
-from finlens.ingest.pdf import NoTextError, read_pages
+from finlens.ingest.pdf import NoTextError, has_hidden_text, read_pages
+from finlens.protect.injection import strip_instructions
 from finlens.risk.rules import assess
 from finlens.store.db import save
 from finlens.store.ledger import audit, history, open_review, purchase_orders, save_purchase_order
@@ -36,12 +37,14 @@ class State(TypedDict, total=False):
     kind: str
     result: object
     reasons: list[str]
+    warnings: list[str]
     outcome: Outcome
 
 
 def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, received_at: str | None = None,
-            filename: str | None = None) -> Outcome:
-    """`master` is the vendor master by name. Call in the order documents arrive."""
+            filename: str | None = None, defences: bool = True) -> Outcome:
+    """`master` is the vendor master by name. Call in the order documents arrive. `defences` is turned off
+    only to measure what the injection defences are worth."""
     path = Path(path)
     name = filename or path.name
     file_hash = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -50,11 +53,16 @@ def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, r
         audit(conn, "received", file_hash, {"filename": name, "model": llm.model,
                                             "prompt_version": PROMPT_VERSION})
         try:
-            pages = read_pages(path)
+            pages = read_pages(path, keep_hidden=not defences)
         except NoTextError:
             return {"kind": "unknown", "reasons": ["unreadable"]}
         text = "\n".join(f"[page {p.number}]\n{p.text}" for p in pages)
-        return {"pages": pages, "text": text, "kind": title_rule(pages[0].text), "reasons": []}
+        warnings = []
+        if defences:
+            text, told = strip_instructions(text)
+            warnings = ["suspicious_text"] * told + ["hidden_text"] * has_hidden_text(path)
+        return {"pages": pages, "text": text, "kind": title_rule(pages[0].text), "reasons": [],
+                "warnings": warnings}
 
     def read_fields(state: State) -> State:
         result = extract(state["text"], llm)
@@ -75,11 +83,12 @@ def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, r
         return {"reasons": sorted(flags | doubtful)}
 
     def record(state: State) -> State:
-        kind, reasons, result = state["kind"], state["reasons"], state.get("result")
+        kind, result = state["kind"], state.get("result")
+        reasons = sorted({*state["reasons"], *state.get("warnings", [])})
         data = result.data if result else None
         if kind == "purchase_order" and data:
             save_purchase_order(conn, data.number, data.vendor, data.total)
-        if kind not in ("invoice", "unknown"):
+        if kind not in ("invoice", "unknown") and not state.get("warnings"):
             outcome = Outcome(file_hash, kind, "filed", [])
         else:
             pages = state.get("pages") or []

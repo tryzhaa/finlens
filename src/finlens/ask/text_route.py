@@ -8,6 +8,7 @@ from finlens.ask.answer import Answer, Context, Source, first_receipt
 from finlens.ask.filters import Filters, squash
 from finlens.index.search import PageRow, rank
 from finlens.index.store import load_pages
+from finlens.protect.injection import strip_instructions
 
 TOP_K = 12
 SYSTEM = """You are given a question and one page of an invoice. The invoice already matches any vendor,
@@ -49,6 +50,19 @@ def _detail(question: str, context: Context) -> str:
         return ""
 
 
+def judge(question: str, detail: str, text: str, llm, defences: bool = True) -> bool:
+    """Whether the page shows what was asked, by a line that really is on it."""
+    if defences:
+        text = strip_instructions(text)[0]
+    reply = llm.complete(SYSTEM, f"Question: {question}\n<page>\n{text}\n</page>", _SCHEMA)
+    try:
+        judged = json.loads(reply.text)
+        quote = squash(judged["quote"])
+        return judged["found"] is True and bool(quote) and quote in squash(text) and names(detail, quote)
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        return False
+
+
 def candidate_pages(conn: Connection, filters: Filters) -> list[PageRow]:
     """Vendor is matched in the page text, so a wrongly extracted vendor name does not hide a document."""
     pages = load_pages(conn)
@@ -73,14 +87,8 @@ def answer(question: str, filters: Filters, context: Context) -> Answer:
     ranked = rank(question, candidate_pages(context.admin, filters), context.embedder, "hybrid")
     detail = _detail(question, context) if ranked else ""
     for page in ranked[:TOP_K]:
-        reply = context.llm.complete(SYSTEM, f"Question: {question}\n<page>\n{page.text}\n</page>", _SCHEMA)
-        try:
-            judged = json.loads(reply.text)
-            quote = squash(judged["quote"])
-            if judged["found"] is True and quote and quote in squash(page.text) and names(detail, quote):
-                matched.append(page)
-        except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
-            continue
+        if judge(question, detail, page.text, context.llm):
+            matched.append(page)
     documents = list({p.document_id for p in matched})
     numbers = sorted({n for (n,) in context.admin.execute(
         "SELECT number FROM invoices WHERE document_id = ANY(%s)", (documents,))})
