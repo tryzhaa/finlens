@@ -31,3 +31,5 @@ jobs:
         run: uv run python -m evals.risk --replay --check
       - name: No more injection attacks get through (saved replies)
         run: uv run python -m evals.injection --replay --check
+      - name: The app image builds
+        run: docker build -q .

@@ -41,7 +41,7 @@ def run(question: str, context: Context) -> Answer:
         audit(context.admin, "question", None, {
             "question": state["question"], "route": state["route"], "query": answer.query,
             "answer": answer.value, "sources": [[s.file, s.page] for s in answer.sources],
-            "model": context.llm.model}, actor="user")
+            "model": context.llm.model}, actor=context.user)
         return {}
 
     graph = StateGraph(State)

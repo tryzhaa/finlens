@@ -23,7 +23,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest",
+    "ruff",
+]
 tracing = [
     "langfuse>=5.4.0",
 ]

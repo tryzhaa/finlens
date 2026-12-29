@@ -31,6 +31,7 @@ class Context:
     embedder: object
     vendors: list[str]
     log: Path | None = None
+    user: str = "user"  # who is asking, for the audit log
 
 
 ROUTE_SYSTEM = """You send a question about invoices to one of two places.

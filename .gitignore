@@ -13,3 +13,4 @@ models/
 evals/ask_last_run.json
 evals/ask_sql.log
 evals/risk_last_run.json
+var/

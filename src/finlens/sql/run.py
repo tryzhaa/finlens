@@ -1,5 +1,6 @@
 """Run a checked query as the restricted role, and log it."""
 import json
+import os
 from pathlib import Path
 
 import psycopg
@@ -11,9 +12,15 @@ from finlens.sql.guard import check_select
 _ROLE = Path(__file__).with_name("role.sql")
 
 
+def _password() -> str:
+    """The restricted role's password. Set FINLENS_ASK_PASSWORD anywhere but your own machine."""
+    return os.environ.get("FINLENS_ASK_PASSWORD", "finlens_ask")
+
+
 def grant(conn: Connection, schema: str) -> None:
     """Create the role if needed and let it read the invoice tables of one schema."""
     conn.execute(_ROLE.read_text())
+    conn.execute(sql.SQL("ALTER ROLE finlens_ask PASSWORD {}").format(sql.Literal(_password())))
     columns = [name for (name,) in conn.execute(
         "SELECT column_name FROM information_schema.columns WHERE table_schema = %s "
         "AND table_name = 'invoices' AND column_name <> 'bank_account' ORDER BY ordinal_position", (schema,))]
@@ -27,7 +34,7 @@ def grant(conn: Connection, schema: str) -> None:
 
 def connect_readonly(url: str, schema: str) -> Connection:
     """Log in as the role itself. SET ROLE could be undone by a query."""
-    conn = psycopg.connect(url, user="finlens_ask", password="finlens_ask", autocommit=True)
+    conn = psycopg.connect(url, user="finlens_ask", password=_password(), autocommit=True)
     conn.execute(sql.SQL("SET search_path TO {}, public").format(sql.Identifier(schema)))
     return conn
 

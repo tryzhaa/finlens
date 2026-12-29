@@ -53,3 +53,12 @@
 - **Purchase order match** checks existence, vendor and total. Quantities and unit prices are not compared, because line items are not extracted. The data plants no order mismatches, so only its false flags are measured (3, all from scanned orders).
 - **The history is partly assumed:** the 200 training invoices are loaded from ground truth as books already verified.
 - **Audit log:** database triggers refuse update, delete and truncate. The database owner can still drop the triggers.
+
+## Week 7
+- **Injection result:** 42 attacks, success 52% with defences off, 19% with them on. Hidden text falls to 0%. Table: `evals/injection.md`.
+- **The defences are weakest against plain wording.** "Settlement currency: INR" reads like invoice text, so no filter removes it and the model can believe it. The blunt wording is what the pattern list was written against.
+- **The stronger protection is the older one:** code compares amounts, the vendor master and history, so a fooled model still has to agree with what code checks. It does not help when the model is the only reader of a field, as with currency.
+- **The warranty attack** shows the not-found fix is not a security control: a planted line that names the detail passes it.
+- **One app, three containers** (database, API, web page). The API is the only thing that touches the database or a model.
+- **A login is required for everything but the health check.** Passwords come from the environment; a public deployment sits behind HTTPS.
+- **Not done:** the AWS deployment and Langfuse cloud need accounts and money. The hosted model option is written and tested against a fake client only; it has never called the real service and is not scored.

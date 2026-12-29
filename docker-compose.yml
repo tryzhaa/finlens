@@ -1,10 +1,39 @@
-# Local database only. The password is for your own machine; the port is not exposed to the network.
+# `docker compose up -d` starts only the database, for development.
+# `docker compose --profile app up -d --build` starts the API and web page too. See deploy/README.md.
+# The default passwords are for your own machine; nothing is exposed to the network.
 services:
   db:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_PASSWORD: finlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finlens}
     ports: ["127.0.0.1:${FINLENS_DB_PORT:-5432}:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "postgres"], interval: 5s, retries: 10}
+  api:
+    profiles: [app]
+    build: .
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-finlens}@db:5432/postgres
+      FINLENS_USERS: ${FINLENS_USERS:-}
+      FINLENS_ASK_PASSWORD: ${FINLENS_ASK_PASSWORD:-finlens_ask}
+      FINLENS_LLM: ${FINLENS_LLM:-ollama}
+      FINLENS_DAILY_CAP_USD: ${FINLENS_DAILY_CAP_USD:-1}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:${FINLENS_API_PORT:-8000}:8000"]
+    volumes: [state:/app/var]
+  ui:
+    profiles: [app]
+    build: .
+    command: ["streamlit", "run", "ui/app.py", "--server.address", "0.0.0.0", "--server.headless", "true",
+              "--server.maxUploadSize", "5", "--browser.gatherUsageStats", "false"]
+    environment: {FINLENS_API: "http://api:8000"}
+    ports: ["127.0.0.1:${FINLENS_UI_PORT:-8501}:8501"]
+    depends_on: [api]
 volumes:
   pgdata:
+  state:

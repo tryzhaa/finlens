@@ -64,6 +64,28 @@ approved or put in a queue for a person. Every step goes to an append-only audit
 DATABASE_URL=postgresql://postgres:finlens@localhost:5432/postgres uv run python -m evals.risk
 ```
 
+## Run the app
+
+The web page uploads documents, answers questions, works the queue and shows the audit log.
+It needs Ollama running on your machine with `qwen2:7b` and `nomic-embed-text`.
+
+```bash
+FINLENS_USERS="you:choose-a-password" docker compose --profile app up -d --build
+```
+
+Open http://localhost:8501. To start with something in the queue, seed an empty database first:
+`DATABASE_URL=postgresql://postgres:finlens@localhost:5432/postgres uv run python -m scripts.seed_demo`.
+Deploying it is described in [deploy/README.md](deploy/README.md).
+
+Every model call is logged with its time, tokens and cost in `var/trace.jsonl`, and sent to Langfuse if its
+keys are set (`uv sync --group tracing`). `FINLENS_DAILY_CAP_USD` stops hosted calls when a day's budget is used.
+
+## Prompt injection
+
+Invoices are untrusted. Hidden text is dropped and reported, lines that address a model are removed and
+reported, and code makes the approval decision. Attack success before and after is in `evals/injection.md`.
+Plainly worded false statements still get through sometimes.
+
 ## Changing the prompt or model
 
 CI replays saved model replies from `evals/cache/`. After a change, run `uv run python -m evals.run`
