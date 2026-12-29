@@ -99,6 +99,7 @@ def answer(question: str, context: Context) -> Answer:
         reply = context.llm.complete(SYSTEM, prompt, _SCHEMA)
         try:
             rows, field = _run(reply.text, context)
+            query = json.loads(reply.text)["sql"]
             break
         except (Refused, psycopg.Error, ValueError, KeyError, TypeError) as problem:
             prompt = f"{question}\nYour last query was rejected: {str(problem)[:300]}\nTry again."
@@ -116,4 +117,4 @@ def answer(question: str, context: Context) -> Answer:
     if not values or not sources:
         return Answer(None, [], "sql")
     value = values[0] if len(values) == 1 else sorted(set(values))
-    return Answer(value, sorted(sources, key=lambda s: (s.file, s.page)), "sql")
+    return Answer(value, sorted(sources, key=lambda s: (s.file, s.page)), "sql", query)

@@ -1,11 +1,11 @@
 """Send a question to SQL or to the page text."""
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from psycopg import Connection
 
-from finlens.ask.filters import parse_filters, unknown_vendor, with_vendor_as_stored
+from finlens.ask.filters import Filters, parse_filters, unknown_vendor, with_vendor_as_stored
 from finlens.protect.masking import mask
 
 
@@ -20,6 +20,7 @@ class Answer:
     value: str | list[str] | None  # None means not found
     sources: list[Source]
     route: str
+    query: str | None = field(default=None, compare=False)  # the SQL that produced the answer
 
 
 @dataclass
@@ -50,20 +51,25 @@ def first_receipt(conn: Connection, document_id: int) -> str | None:
     return row[0] if row else None
 
 
-def ask(question: str, context: Context) -> Answer:
-    from finlens.ask import sql_route, text_route
-
+def screen(question: str, context: Context) -> tuple[str, Filters, bool]:
+    """The masked question, its filters, and whether it names a vendor or invoice that is not on the books."""
     question = mask(question).text  # nothing personal reaches a model, an index or the log
     filters = parse_filters(question, context.vendors)
     question = with_vendor_as_stored(question, filters.vendor)
-    if unknown_vendor(question, context.vendors) or (filters.number and not context.admin.execute(
-            "SELECT 1 FROM invoices WHERE upper(number) = %s", (filters.number,)).fetchone()):
-        return Answer(None, [], "none")
+    refused = unknown_vendor(question, context.vendors) or bool(filters.number and not context.admin.execute(
+        "SELECT 1 FROM invoices WHERE upper(number) = %s", (filters.number,)).fetchone())
+    return question, filters, refused
+
+
+def route(question: str, context: Context) -> str:
     reply = context.llm.complete(ROUTE_SYSTEM, question, _ROUTE_SCHEMA)
     try:
-        route = json.loads(reply.text)["route"]
+        return "text" if json.loads(reply.text)["route"] == "text" else "sql"
     except (json.JSONDecodeError, KeyError, TypeError):
-        route = "sql"
-    if route == "text":
-        return text_route.answer(question, filters, context)
-    return sql_route.answer(question, context)
+        return "sql"
+
+
+def ask(question: str, context: Context) -> Answer:
+    from finlens.agent.question import run
+
+    return run(question, context)

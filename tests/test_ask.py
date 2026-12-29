@@ -253,3 +253,16 @@ def test_an_item_may_be_worded_differently_from_the_line(context):
     answer = run(context, "Which Monsoon Cloud Services invoices include web servers?", TEXT,
                  page_word="Cloud hosting", detail="web servers", asks="item")
     assert answer.value == ["MCS-2026-001"]
+
+
+@needs_db
+def test_each_question_is_audited_with_its_route_and_sql(context):
+    query = ("SELECT total AS answer, ARRAY[document_id] AS document_ids FROM invoices "
+             "WHERE number = 'MCS-2026-001'")
+    answer = run(context, "What is the total on invoice MCS-2026-001? Call 9876543210.",
+                 {"route": "sql"}, {"sql": query, "field": "total"})
+    assert answer.query == query
+    run(context, "Which invoices from Nobody Ltd include chairs?")
+    (first,), (second,) = context.admin.execute("SELECT detail FROM audit_log ORDER BY id").fetchall()
+    assert first["route"] == "sql" and first["query"] == query and "9876543210" not in first["question"]
+    assert second["route"] == "refused" and second["answer"] is None
