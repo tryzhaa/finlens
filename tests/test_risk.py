@@ -9,8 +9,15 @@ from finlens.classify.title import title_rule
 from finlens.extract.schema import InvoiceFields
 from finlens.risk.rules import assess
 from finlens.store.db import init, save
-from finlens.store.ledger import (audit, decide_review, history, open_review, pending_reviews,
-                                  purchase_orders, save_purchase_order)
+from finlens.store.ledger import (
+    audit,
+    decide_review,
+    history,
+    open_review,
+    pending_reviews,
+    purchase_orders,
+    save_purchase_order,
+)
 from finlens.validate.gstin import make_gstin
 
 URL = os.environ.get("TEST_DATABASE_URL")
