@@ -61,3 +61,13 @@ def test_scanning_the_same_file_twice_gives_identical_bytes(docs, tmp_path):
         render(docs[0], tmp_path / name)
         scan(tmp_path / name, seed=1)
     assert (tmp_path / "a.pdf").read_bytes() == (tmp_path / "b.pdf").read_bytes()
+
+
+def test_each_item_is_recorded_on_the_page_that_prints_it(docs, tmp_path):
+    doc = dict(next(d for d in docs if d["template"] == "T6" and len(d["items"]) == 40))
+    render(doc, tmp_path / "a.pdf")
+    assert len(doc["item_pages"]) == 40
+    with pymupdf.open(tmp_path / "a.pdf") as pdf:
+        pages = [page.get_text().splitlines() for page in pdf]
+    for item, page in zip(doc["items"], doc["item_pages"]):
+        assert item["item"] in pages[page - 1], item["item"]

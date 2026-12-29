@@ -9,7 +9,7 @@ import pytest
 
 from gen.documents import build_clean
 from gen.errors import plant
-from gen.questions import build_questions, check_mix
+from gen.questions import PARAPHRASES, build_questions, check_mix
 from gen.render import LAYOUTS
 from make_data import main
 
@@ -25,9 +25,9 @@ def built(tmp_path_factory):
 def test_question_mix(built):
     _, _, questions = built
     assert Counter(q["type"] for q in questions) == {
-        "lookup": 20, "sum": 10, "count": 8, "max": 6, "risk": 8, "not_found": 8}
-    assert Counter(q["split"] for q in questions) == {"dev": 30, "test": 30}
-    assert len({q["question"] for q in questions}) == 60
+        "lookup": 20, "sum": 10, "count": 8, "max": 6, "risk": 8, "not_found": 8, "line_item": 20}
+    assert Counter(q["split"] for q in questions) == {"dev": 40, "test": 40}
+    assert len({q["question"] for q in questions}) == 80
 
 
 def test_at_least_30_source_documents(built):
@@ -116,6 +116,7 @@ def test_any_seed_gives_the_full_mix():
             d["pages"] = 2 if len(d["items"]) == 40 else 1
             d["field_pages"] = dict.fromkeys(("number", "vendor", "vendor_gstin", "issue_date",
                                               "due_date"), 1) | {"total": d["pages"]}
+            d["item_pages"] = [1] * len(d["items"])
         build_questions(docs, seed)
 
 
@@ -147,3 +148,23 @@ def test_same_seed_same_files(built, tmp_path):
     main(7, tmp_path)
     for name in ("ground_truth.json", "questions.json"):
         assert (tmp_path / name).read_bytes() == (built[0] / name).read_bytes()
+
+
+def test_line_item_answers_match_the_items(built):
+    _, docs, questions = built
+    asked = [q for q in questions if q["type"] == "line_item"]
+    assert Counter((q["split"], q["wording"]) for q in asked) == {
+        (s, w): 5 for s in ("dev", "test") for w in ("printed", "paraphrase")}
+    for q in asked:
+        vendor, month, phrase = re.fullmatch(
+            r"Which (.+) invoices from (\w+) 2026 include (.+)\?", q["question"]).groups()
+        item = next(i for i, p in PARAPHRASES.items() if phrase.casefold() in (i.casefold(), p.casefold()))
+        group = [d for d in docs if d["doc_type"] == "invoice" and d["vendor"] == vendor
+                 and date.fromisoformat(d["issue_date"]).strftime("%B") == month]
+        hits = [d for d in group if any(i["item"].split(" #")[0] == item for i in d["items"])]
+        assert q["answer"] == sorted({d["number"] for d in hits}), q["id"]
+        assert 0 < len(q["answer"]) < len({d["number"] for d in group}), q["id"]
+        assert not any(d["scanned"] for d in group), q["id"]
+        assert {(s["file"], s["page"]) for s in q["sources"]} == {
+            (d["file"], p) for d in hits for i, p in zip(d["items"], d["item_pages"])
+            if i["item"].split(" #")[0] == item}, q["id"]

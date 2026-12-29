@@ -1306,5 +1306,749 @@
     "answer": "not found",
     "sources": [],
     "split": "test"
+  },
+  {
+    "id": "q61",
+    "question": "Which Silver Palm Electricals invoices from March 2026 include LED panel?",
+    "type": "line_item",
+    "answer": [
+      "SPE-2026-012",
+      "SPE-2026-014",
+      "SPE-2026-015"
+    ],
+    "sources": [
+      {
+        "file": "INV0155.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0194.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0194.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0196.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "printed"
+  },
+  {
+    "id": "q62",
+    "question": "Which Laterite Security Systems invoices from January 2026 include Service visit?",
+    "type": "line_item",
+    "answer": [
+      "LSS-2026-001",
+      "LSS-2026-002",
+      "LSS-2026-003",
+      "LSS-2026-004",
+      "LSS-2026-005"
+    ],
+    "sources": [
+      {
+        "file": "INV0008.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0009.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0033.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0045.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0049.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "printed"
+  },
+  {
+    "id": "q63",
+    "question": "Which River Stone Hardware invoices from March 2026 include Tool kit?",
+    "type": "line_item",
+    "answer": [
+      "RSH-2026-010",
+      "RSH-2026-012",
+      "RSH-2026-013",
+      "RSH-2026-014",
+      "RSH-2026-016",
+      "RSH-2026-017",
+      "RSH-2026-017-R",
+      "RSH-2026-018",
+      "RSH-2026-019"
+    ],
+    "sources": [
+      {
+        "file": "INV0144.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0154.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0179.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0180.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0190.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0191.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0193.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0201.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0202.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "printed"
+  },
+  {
+    "id": "q64",
+    "question": "Which Teak Harbour Logistics invoices from February 2026 include Packing service?",
+    "type": "line_item",
+    "answer": [
+      "THL-2026-008",
+      "THL-2026-011",
+      "THL-2026-013"
+    ],
+    "sources": [
+      {
+        "file": "INV0110.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0129.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0132.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0161.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "printed"
+  },
+  {
+    "id": "q65",
+    "question": "Which Silver Palm Electricals invoices from June 2026 include Extension board?",
+    "type": "line_item",
+    "answer": [
+      "SPE-2026-031",
+      "SPE-2026-032"
+    ],
+    "sources": [
+      {
+        "file": "INV0389.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0398.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "printed"
+  },
+  {
+    "id": "q66",
+    "question": "Which Silver Palm Electricals invoices from January 2026 include Extension board?",
+    "type": "line_item",
+    "answer": [
+      "SPE-2026-001",
+      "SPE-2026-002",
+      "SPE-2026-003",
+      "SPE-2026-005",
+      "SPE-2026-005-R",
+      "SPE-2026-006"
+    ],
+    "sources": [
+      {
+        "file": "INV0017.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0029.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0052.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0052.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0061.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0064.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0067.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0095.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0095.pdf",
+        "page": 2
+      }
+    ],
+    "split": "test",
+    "wording": "printed"
+  },
+  {
+    "id": "q67",
+    "question": "Which Paper Boat Software invoices from April 2026 include Training session?",
+    "type": "line_item",
+    "answer": [
+      "PBS-2026-020",
+      "PBS-2026-022",
+      "PBS-2026-023",
+      "PBS-2026-024",
+      "PBS-2026-025",
+      "PBS-2026-026",
+      "PBS-2026-028"
+    ],
+    "sources": [
+      {
+        "file": "INV0223.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0223.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0226.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0229.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0232.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0232.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0254.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0267.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0289.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0289.pdf",
+        "page": 2
+      }
+    ],
+    "split": "dev",
+    "wording": "printed"
+  },
+  {
+    "id": "q68",
+    "question": "Which Monsoon Cloud Services invoices from April 2026 include Support plan?",
+    "type": "line_item",
+    "answer": [
+      "MCS-2026-015",
+      "MCS-2026-016",
+      "MCS-2026-017",
+      "MCS-2026-017-R",
+      "MCS-2026-018",
+      "MCS-2026-020"
+    ],
+    "sources": [
+      {
+        "file": "INV0258.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0266.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0271.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0271.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0275.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0286.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0286.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0297.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0297.pdf",
+        "page": 2
+      }
+    ],
+    "split": "dev",
+    "wording": "printed"
+  },
+  {
+    "id": "q69",
+    "question": "Which Lantern Print Works invoices from June 2026 include wall posters?",
+    "type": "line_item",
+    "answer": [
+      "LPW-2026-033",
+      "LPW-2026-034"
+    ],
+    "sources": [
+      {
+        "file": "INV0399.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0413.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q70",
+    "question": "Which Laterite Security Systems invoices from May 2026 include technician call-out?",
+    "type": "line_item",
+    "answer": [
+      "LSS-2026-022",
+      "LSS-2026-023",
+      "LSS-2026-024",
+      "LSS-2026-025"
+    ],
+    "sources": [
+      {
+        "file": "INV0295.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0295.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0316.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0321.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0333.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q71",
+    "question": "Which Blue Kite Stationery invoices from February 2026 include writing pens?",
+    "type": "line_item",
+    "answer": [
+      "BKS-2026-010",
+      "BKS-2026-011",
+      "BKS-2026-012"
+    ],
+    "sources": [
+      {
+        "file": "INV0099.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0106.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0112.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q72",
+    "question": "Which Coir Lane Furnishings invoices from March 2026 include desk seating?",
+    "type": "line_item",
+    "answer": [
+      "CLF-2026-011",
+      "CLF-2026-012",
+      "CLF-2026-014",
+      "CLF-2026-016",
+      "CLF-2026-016B"
+    ],
+    "sources": [
+      {
+        "file": "INV0147.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0149.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0171.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0198.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0206.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q73",
+    "question": "Which Blue Kite Stationery invoices from January 2026 include A4 paper ream?",
+    "type": "line_item",
+    "answer": [
+      "BKS-2026-001",
+      "BKS-2026-002",
+      "BKS-2026-005",
+      "BKS-2026-006",
+      "BKS-2026-007",
+      "BKS-2026-009"
+    ],
+    "sources": [
+      {
+        "file": "INV0011.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0018.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0031.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0037.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0040.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0057.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0057.pdf",
+        "page": 2
+      }
+    ],
+    "split": "test",
+    "wording": "printed"
+  },
+  {
+    "id": "q74",
+    "question": "Which Laterite Security Systems invoices from February 2026 include Service visit?",
+    "type": "line_item",
+    "answer": [
+      "LSS-2026-007",
+      "LSS-2026-008",
+      "LSS-2026-010",
+      "LSS-2026-011",
+      "LSS-2026-012"
+    ],
+    "sources": [
+      {
+        "file": "INV0079.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0079.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0083.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0118.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0133.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0138.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "printed"
+  },
+  {
+    "id": "q75",
+    "question": "Which Coir Lane Furnishings invoices from June 2026 include desk seating?",
+    "type": "line_item",
+    "answer": [
+      "CLF-2026-030",
+      "CLF-2026-032",
+      "CLF-2026-034"
+    ],
+    "sources": [
+      {
+        "file": "INV0378.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0394.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0411.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q76",
+    "question": "Which Paper Boat Software invoices from February 2026 include software user licence?",
+    "type": "line_item",
+    "answer": [
+      "PBS-2026-008",
+      "PBS-2026-009",
+      "PBS-2026-011",
+      "PBS-2026-012",
+      "PBS-2026-013",
+      "PBS-2026-015",
+      "PBS-2026-016"
+    ],
+    "sources": [
+      {
+        "file": "INV0086.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0091.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0113.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0121.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0123.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0128.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0135.pdf",
+        "page": 1
+      }
+    ],
+    "split": "dev",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q77",
+    "question": "Which Lantern Print Works invoices from May 2026 include wall posters?",
+    "type": "line_item",
+    "answer": [
+      "LPW-2026-024",
+      "LPW-2026-025",
+      "LPW-2026-026",
+      "LPW-2026-028"
+    ],
+    "sources": [
+      {
+        "file": "INV0309.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0315.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0315.pdf",
+        "page": 2
+      },
+      {
+        "file": "INV0328.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0330.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q78",
+    "question": "Which Cardamom Hill Cleaning invoices from June 2026 include thorough sanitising?",
+    "type": "line_item",
+    "answer": [
+      "CHC-2026-032",
+      "CHC-2026-033"
+    ],
+    "sources": [
+      {
+        "file": "INV0415.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0417.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q79",
+    "question": "Which Cardamom Hill Cleaning invoices from April 2026 include thorough sanitising?",
+    "type": "line_item",
+    "answer": [
+      "CHC-2026-020",
+      "CHC-2026-021",
+      "CHC-2026-022",
+      "CHC-2026-024",
+      "CHC-2026-025",
+      "CHC-2026-026"
+    ],
+    "sources": [
+      {
+        "file": "INV0248.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0263.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0264.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0268.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0278.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0290.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0296.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "paraphrase"
+  },
+  {
+    "id": "q80",
+    "question": "Which Laterite Security Systems invoices from June 2026 include surveillance camera?",
+    "type": "line_item",
+    "answer": [
+      "LSS-2026-027",
+      "LSS-2026-028",
+      "LSS-2026-030",
+      "LSS-2026-032"
+    ],
+    "sources": [
+      {
+        "file": "INV0367.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0370.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0374.pdf",
+        "page": 1
+      },
+      {
+        "file": "INV0431.pdf",
+        "page": 1
+      }
+    ],
+    "split": "test",
+    "wording": "paraphrase"
   }
 ]

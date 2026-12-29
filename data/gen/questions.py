@@ -20,6 +20,46 @@ _RISKS = {
 _ABSENT = ["What discount was given on invoice {}?", "What is the SWIFT code on invoice {}?",
            "What vehicle number is on invoice {}?", "What warranty period does invoice {} state?"]
 
+# What each catalogue item might be called by someone who has not seen the invoice.
+PARAPHRASES = {
+    "A4 paper ream": "printing paper",
+    "Gel pens box": "writing pens",
+    "Notebook set": "notepads",
+    "Office chair": "desk seating",
+    "Side table": "small table",
+    "Bookshelf": "shelving unit",
+    "Cloud hosting": "web hosting",
+    "Extra storage": "additional disk space",
+    "Support plan": "technical help subscription",
+    "Team lunch": "staff meal",
+    "Snack box": "refreshments",
+    "Workshop catering": "food for a training event",
+    "Brochure pack": "printed leaflets",
+    "Poster set": "wall posters",
+    "Visiting cards": "business cards",
+    "Local delivery": "courier drop-off",
+    "Warehouse slot": "storage space rental",
+    "Packing service": "parcel packaging",
+    "LED panel": "ceiling light fixture",
+    "Extension board": "power strip",
+    "Ceiling fan": "overhead fan",
+    "Deep cleaning": "thorough sanitising",
+    "Window cleaning": "glass washing",
+    "Pest control": "insect treatment",
+    "Licence seat": "software user licence",
+    "Training session": "staff coaching",
+    "Setup fee": "installation charge",
+    "CCTV camera": "surveillance camera",
+    "Door sensor": "entry detector",
+    "Service visit": "technician call-out",
+    "Stage setup": "platform assembly",
+    "Sound system": "audio equipment",
+    "Lighting": "illumination",
+    "Paint bucket": "tub of paint",
+    "Tool kit": "set of hand tools",
+    "Door handle": "door knob",
+}
+
 
 def _month(doc: dict) -> str:
     return _MONTHS[date.fromisoformat(doc["issue_date"]).month - 1]
@@ -33,14 +73,14 @@ def _question(text, kind, answer, sources, split) -> dict:
     return {"question": text, "type": kind, "answer": answer, "sources": sources, "split": split}
 
 
-MIX = {"lookup": 20, "sum": 10, "count": 8, "max": 6, "risk": 8, "not_found": 8}
+MIX = {"lookup": 20, "sum": 10, "count": 8, "max": 6, "risk": 8, "not_found": 8, "line_item": 20}
 
 
 def check_mix(questions: list[dict]) -> None:
     """Refuse to write a question set that is short or lopsided."""
     types = Counter(q["type"] for q in questions)
     splits = Counter(q["split"] for q in questions)
-    if types != MIX or splits != {"dev": 30, "test": 30}:
+    if types != MIX or splits != {"dev": 40, "test": 40}:
         raise ValueError(f"wrong question mix: {dict(types)}, {dict(splits)}")
 
 
@@ -139,5 +179,36 @@ def build_questions(docs: list[dict], seed: int) -> list[dict]:
         doc = asked[split][n // 2]
         out.append(_question(_ABSENT[n % 4].format(doc["number"]), "not_found", "not found", [], split))
 
+    out += _line_items(groups, split_of, random.Random(seed + 4))
     check_mix(out)
     return [{"id": f"q{n:02d}", **q} for n, q in enumerate(out, 1)]
+
+
+def _line_items(groups: dict, split_of, rng: random.Random) -> list[dict]:
+    """Which invoices of a vendor-month carry an item. Some but not all do. No scans, so search is measured."""
+    out = []
+    keys = sorted(groups)
+    rng.shuffle(keys)
+    made = Counter()
+    for vendor, month in keys:
+        group = groups[vendor, month]
+        split = split_of(group)
+        if split is None or made[split] == 10 or any(d.get("scanned") for d in group):
+            continue
+        has = defaultdict(list)  # item name -> [(document, page)]
+        for d in group:
+            for item, page in zip(d["items"], d["item_pages"]):
+                has[item["item"].split(" #")[0]].append((d, page))
+        total = len({d["number"] for d in group})
+        usable = sorted(i for i, hits in has.items() if len({d["number"] for d, _ in hits}) < total)
+        if not usable:
+            continue
+        item = rng.choice(usable)
+        wording = "printed" if made[split] < 5 else "paraphrase"
+        made[split] += 1
+        phrase = item if wording == "printed" else PARAPHRASES[item]
+        sources = [{"file": f, "page": p} for f, p in sorted({(d["file"], p) for d, p in has[item]})]
+        question = _question(f"Which {vendor} invoices from {month} 2026 include {phrase}?", "line_item",
+                             sorted({d["number"] for d, _ in has[item]}), sources, split)
+        out.append(question | {"wording": wording})
+    return out

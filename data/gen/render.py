@@ -112,10 +112,12 @@ def render(doc: dict, path: Path) -> int:
         y = 800
 
     table_row([_HEADINGS[c] for c in layout.columns], bold=True)
+    doc["item_pages"] = []
     for item in doc["items"]:
         if y < 80:
             new_page()
             table_row([_HEADINGS[c] for c in layout.columns], bold=True)
+        doc["item_pages"].append(pages)
         table_row([item[c] if c in ("item", "qty") else f"{float(item[c]):,.2f}" for c in layout.columns])
 
     if y < 200:  # keep totals and payment details together

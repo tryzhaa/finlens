@@ -9,6 +9,7 @@ These decide what counts as a correct answer. Ground truth is computed from them
 - **Month:** the month of the issue date.
 - **Ambiguity:** a question with a tie or two possible answers is not generated.
 - **Citations:** correct when file and page both match. Sums and counts cite every contributing document; citing one copy of an exact duplicate is enough.
+- **Line items:** the answer lists every invoice number of that vendor and month that carries the item, exact duplicates once. Cite each page that carries the item.
 - **Not found:** the only correct answer is "not found", with no citation.
 - **Splits:** tune on `dev`. Do not look at `test` results until week 8. Sum, count and max questions may also use training invoices from the same month.
 
