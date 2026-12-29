@@ -22,7 +22,7 @@ def conn():
     with psycopg.connect(URL, autocommit=True) as connection:
         connection.execute("CREATE SCHEMA test_store")
         try:
-            connection.execute("SET search_path TO test_store")
+            connection.execute("SET search_path TO test_store, public")
             init(connection)
             yield connection
         finally:

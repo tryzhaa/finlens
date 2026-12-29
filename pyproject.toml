@@ -11,6 +11,9 @@ dependencies = [
     "psycopg[binary]>=3.3.11",
     "numpy>=2.5.5",
     "presidio-analyzer>=2.2.362",
+    "rank-bm25>=0.2.2",
+    "regex>=2026.12.23",
+    "sqlglot>=30.41.0",
 ]
 
 [dependency-groups]

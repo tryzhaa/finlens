@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;
+
 -- One row per distinct file content.
 CREATE TABLE IF NOT EXISTS documents (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -41,4 +43,14 @@ CREATE TABLE IF NOT EXISTS pii (
     kind        text NOT NULL,
     value       text NOT NULL,
     PRIMARY KEY (document_id, token)
+);
+
+-- One chunk per page, masked, for search.
+CREATE TABLE IF NOT EXISTS pages (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    document_id bigint NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
+    page        int NOT NULL,
+    text        text NOT NULL,
+    embedding   vector(768) NOT NULL,
+    UNIQUE (document_id, page)
 );
