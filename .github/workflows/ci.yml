@@ -27,3 +27,5 @@ jobs:
         run: uv run python -m evals.protect
       - name: Questions are still answered (saved replies and embeddings)
         run: uv run python -m evals.ask --replay --check
+      - name: Bad invoices are still held (saved replies)
+        run: uv run python -m evals.risk --replay --check

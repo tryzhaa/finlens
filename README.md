@@ -55,6 +55,15 @@ DATABASE_URL=postgresql://postgres:finlens@localhost:5432/postgres uv run python
 If port 5432 is taken, start with `FINLENS_DB_PORT=5433 docker compose up -d` and use 5433 in the URL.
 Add `--replay --check` to use saved replies, as CI does.
 
+## Check and approve
+
+Each arriving invoice is read, checked against the vendor master, earlier invoices and its purchase order, then
+approved or put in a queue for a person. Every step goes to an append-only audit log. Scores are in `evals/risk.md`.
+
+```bash
+DATABASE_URL=postgresql://postgres:finlens@localhost:5432/postgres uv run python -m evals.risk
+```
+
 ## Changing the prompt or model
 
 CI replays saved model replies from `evals/cache/`. After a change, run `uv run python -m evals.run`

@@ -44,3 +44,12 @@
 - **Scans cost answers without saying so:** they are left out of sums and max.
 - **Review fixes:** a vendor stored as the page title made a real total too low, so a known vendor printed on the pages now replaces an unknown stored one. Also fixed: other capitals, unknown vendors in other wordings, other years, numbers typed into the query, badly shaped results, and personal details in the question.
 - **Database port:** `FINLENS_DB_PORT` moves the compose database when 5432 is taken.
+
+## Week 6
+- **Result on dev (119 invoices):** 97% of bad invoices are queued, 36% of all are approved without a person, and 2 of the 43 approved are bad. On text PDFs the false-flag rate is 7%. Table: `evals/risk.md`.
+- **The two misses share a cause:** both are copies of a scanned original. A scan is queued, but its fields are unknown, so a later copy has nothing to match. Only OCR fixes this.
+- **Code decides, not the model.** The graph is a fixed path with a step limit, not a free-running agent: an invoice has no open-ended choice in it, and a fixed path can be audited.
+- **Fail closed:** scans, unreadable fields, unknown vendors and a missing purchase order all go to the queue.
+- **Purchase order match** checks existence, vendor and total. Quantities and unit prices are not compared, because line items are not extracted. The data plants no order mismatches, so only its false flags are measured (3, all from scanned orders).
+- **The history is partly assumed:** the 200 training invoices are loaded from ground truth as books already verified.
+- **Audit log:** database triggers refuse update, delete and truncate. The database owner can still drop the triggers.
