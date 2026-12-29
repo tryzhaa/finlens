@@ -7,6 +7,9 @@ def check(fields, vendor_state: str | None, buyer_state: str = "32") -> set[str]
     found = set()
     if fields.subtotal + fields.cgst + fields.sgst + fields.igst != fields.total:
         found.add("tampered_total")
+    taxes = (fields.cgst, fields.sgst, fields.igst)
+    if fields.total <= 0 or fields.subtotal <= 0 or any(tax < 0 for tax in taxes):
+        found.add("non_positive_amount")
     if fields.due_date < fields.issue_date:
         found.add("due_before_issue")
     if not fields.vendor_gstin:

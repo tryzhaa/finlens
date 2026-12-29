@@ -4,6 +4,9 @@ DATABASE_URL=... uv run python -m evals.risk                    live, with the l
 DATABASE_URL=... uv run python -m evals.risk --replay --check   from saved replies, for CI
 DATABASE_URL=... uv run python -m evals.risk --update-baseline  accept this run as the new baseline
 
+Purchase orders are loaded from ground truth, as records from the purchasing system: the agent does not
+trust an uploaded order. Credit notes and receipts are sent through too, and none may be approved.
+
 The 200 `train` invoices stand in for books already verified: they are loaded from ground truth, so the
 history rules have something to compare against. The schema `risk_eval` is dropped and rebuilt.
 """
@@ -11,6 +14,7 @@ import argparse
 import json
 import os
 from datetime import date
+from decimal import Decimal
 
 import psycopg
 
@@ -20,6 +24,7 @@ from finlens.extract.llm import CachedLLM, OllamaLLM
 from finlens.extract.schema import InvoiceFields
 from finlens.ingest.ocr import CachedOCR, RapidOCREngine
 from finlens.store.db import init, save
+from finlens.store.ledger import save_purchase_order
 
 SCHEMA = "risk_eval"
 BASELINE = EVALS / "risk_baseline.json"
@@ -65,19 +70,25 @@ def load_ledger(conn, doc: dict) -> None:
 
 
 def run(conn, docs: list[dict], llm, split: str, ocr=None) -> list[dict]:
+    """One record per invoice. A credit note or receipt gets one only if it was wrongly approved."""
     master = {v["name"]: v for v in json.loads((DATA / "vendors.json").read_text())}
     records = []
     for doc in sorted(docs, key=lambda d: (d["received_at"], d["id"])):
         if doc["split"] == "train" and doc["doc_type"] == "invoice":
             load_ledger(conn, doc)
-        elif doc["split"] == split and doc["doc_type"] in ("invoice", "purchase_order"):
+        elif doc["split"] == split and doc["doc_type"] == "purchase_order":
+            save_purchase_order(conn, doc["number"], doc["vendor"], Decimal(doc["total"]))
+        elif doc["split"] == split:
             outcome = process(conn, DATA / "out" / "docs" / doc["file"], llm, master,
                               received_at=doc["received_at"], ocr=ocr)
-            if doc["doc_type"] == "invoice":
-                records.append({"id": doc["id"], "errors": doc["planted_errors"], "scanned": doc["scanned"],
-                                "decision": outcome.decision, "reasons": outcome.reasons})
-                if len(records) % 20 == 0:
-                    print(f"{len(records)} invoices", flush=True)
+            if doc["doc_type"] != "invoice":
+                if outcome.decision == "approved":
+                    raise SystemExit(f"{doc['id']} is a {doc['doc_type']} and was approved")
+                continue
+            records.append({"id": doc["id"], "errors": doc["planted_errors"], "scanned": doc["scanned"],
+                            "decision": outcome.decision, "reasons": outcome.reasons})
+            if len(records) % 20 == 0:
+                print(f"{len(records)} invoices", flush=True)
     return records
 
 

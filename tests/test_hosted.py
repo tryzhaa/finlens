@@ -54,7 +54,8 @@ def test_every_call_is_traced_without_the_text(tmp_path):
 
 
 def test_price_is_per_million_tokens():
-    assert price("claude-haiku-5-5", 1_000_000, 1_000_000) == pytest.approx(0.60)
+    assert price("claude-haiku-5-5", 100_000, 1_000_000) == pytest.approx(0.51)
+    assert price("claude-haiku-5-5", 200_000, 0) == pytest.approx(0.10)
     assert price("qwen2:7b", 10**6, 10**6) == 0
 
 
@@ -63,13 +64,13 @@ def test_the_daily_cap_stops_calls_and_survives_a_restart(tmp_path):
         model = "claude-haiku-5-5"
 
         def complete(self, system, user, schema):
-            return Reply("{}", 1_000_000, 0, 0.1)
+            return Reply("{}", 100_000, 0, 0.1)
 
     path = tmp_path / "trace.jsonl"
-    TracedLLM(Paid(), path, daily_cap_usd=0.15).complete("s", "u", SCHEMA)
-    TracedLLM(Paid(), path, daily_cap_usd=0.15).complete("s", "u", SCHEMA)
+    TracedLLM(Paid(), path, daily_cap_usd=0.015).complete("s", "u", SCHEMA)
+    TracedLLM(Paid(), path, daily_cap_usd=0.015).complete("s", "u", SCHEMA)
     with pytest.raises(CapReached):
-        TracedLLM(Paid(), path, daily_cap_usd=0.15).complete("s", "u", SCHEMA)
+        TracedLLM(Paid(), path, daily_cap_usd=0.015).complete("s", "u", SCHEMA)
 
 
 def test_an_unpriced_hosted_model_is_refused_under_a_cap(tmp_path):

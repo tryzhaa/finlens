@@ -138,14 +138,20 @@ def main(argv: list[str] | None = None) -> None:
         print(f"  {name:14}{value:.1%}")
     if comparable:
         compare_or_update(summary, row, args)
+    elif args.split == "test" and not args.replay:
+        append_row(row)
+
+
+def append_row(row: str) -> None:
+    results = EVALS / "results.md"
+    results.write_text((results.read_text() if results.exists() else HEADER) + row)
 
 
 def compare_or_update(summary: dict, row: str, args) -> None:
     """Log live runs. The baseline moves only when asked, so a worse run cannot lower the bar."""
     baseline = EVALS / "baseline.json"
     if not args.replay:
-        results = EVALS / "results.md"
-        results.write_text((results.read_text() if results.exists() else HEADER) + row)
+        append_row(row)
     if args.update_baseline:
         keys = ("documents", "field_accuracy", "documents_all_correct", "per_field")
         baseline.write_text(json.dumps({k: summary[k] for k in keys}, indent=1) + "\n")

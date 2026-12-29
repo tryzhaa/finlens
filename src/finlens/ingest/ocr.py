@@ -8,9 +8,10 @@ from pathlib import Path
 import pymupdf
 
 from finlens.extract.llm import CacheMiss
-from finlens.ingest.pdf import rows
+from finlens.ingest.pdf import NoTextError, rows
 
 _DPI = 200
+_MAX_PIXELS = 25_000_000  # A4 at this resolution is under 4 million
 _SPACES = (
     (r"(?<=[A-Za-z.]):(?=\S)", ": "),
     (r",(?=(19|20)\d\d\b)", ", "),
@@ -39,6 +40,8 @@ class RapidOCREngine:
         self._engine = self._engine or RapidOCR()
         texts, scale = [], 72 / _DPI
         with pymupdf.open(path) as pdf:
+            if pdf.needs_pass or any(abs(p.rect) * (_DPI / 72) ** 2 > _MAX_PIXELS for p in pdf):
+                raise NoTextError(f"{path.name} is locked or has a page too large to read")
             for page in pdf:
                 pixels = page.get_pixmap(dpi=_DPI)
                 image = np.frombuffer(pixels.samples, np.uint8).reshape(pixels.height, pixels.width, pixels.n)

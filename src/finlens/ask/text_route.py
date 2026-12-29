@@ -68,7 +68,8 @@ def candidate_pages(conn: Connection, filters: Filters) -> list[PageRow]:
     """Vendor is matched in the page text, so a wrongly extracted vendor name does not hide a document."""
     pages = load_pages(conn)
     stored = {document: (number, issued) for document, number, issued in
-              conn.execute("SELECT document_id, number, issue_date FROM invoices")}
+              conn.execute("SELECT document_id, number, issue_date FROM invoices WHERE status <> 'rejected'")}
+    pages = [p for p in pages if p.document_id in stored]
     text: dict[int, str] = {}
     for page in pages:
         text[page.document_id] = f"{text.get(page.document_id, '')} {squash(page.text)}"

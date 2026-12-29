@@ -21,8 +21,11 @@ def confidence(fields, text: str, vendors: dict) -> dict[str, str]:
     for name, value in fields.model_dump().items():
         if value is None:
             supported[name] = True
+        elif name in ("cgst", "sgst", "igst") and value == 0:
+            # Zero is right only if no line for this tax shows an amount.
+            charged = re.findall(rf"(?im)\b{name}\b.*?([0-9]+\.[0-9]{{2}})\s*$", plain)
+            supported[name] = adds_up and not any(float(amount) for amount in charged)
         elif name in AMOUNTS:
-            # A tax with no line on the page is correctly zero.
             supported[name] = adds_up and (value == 0 or printed(f"{value:.2f}", plain))
         elif name in ("issue_date", "due_date"):
             supported[name] = any(printed(value.strftime(f), text) for f in _DATE_FORMATS)

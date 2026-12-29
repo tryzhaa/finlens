@@ -29,6 +29,12 @@ def grant(conn: Connection, schema: str) -> None:
     conn.execute(sql.SQL("GRANT SELECT ON {s}.documents, {s}.receipts TO {r}").format(s=space, r=role))
     conn.execute(sql.SQL("GRANT SELECT ({}) ON {}.invoices TO {}").format(
         sql.SQL(", ").join(map(sql.Identifier, columns)), space, role))
+    # The role sees no rejected invoice, whatever query it is given.
+    table = sql.SQL("{}.invoices").format(space)
+    conn.execute(sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(table))
+    conn.execute(sql.SQL("DROP POLICY IF EXISTS not_rejected ON {}").format(table))
+    conn.execute(sql.SQL("CREATE POLICY not_rejected ON {} FOR SELECT TO {} USING (status <> 'rejected')")
+                 .format(table, role))
     conn.commit()
 
 

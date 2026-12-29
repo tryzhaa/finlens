@@ -15,9 +15,9 @@ CREATE TABLE IF NOT EXISTS receipts (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     document_id bigint NOT NULL REFERENCES documents (id) ON DELETE CASCADE,
     filename    text NOT NULL,
-    received_at timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (document_id, filename)
+    received_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE receipts DROP CONSTRAINT IF EXISTS receipts_document_id_filename_key;
 
 CREATE TABLE IF NOT EXISTS invoices (
     document_id  bigint PRIMARY KEY REFERENCES documents (id) ON DELETE CASCADE,
@@ -35,6 +35,9 @@ CREATE TABLE IF NOT EXISTS invoices (
     bank_account text,
     po_number    text
 );
+
+-- "approved", "queued" or "rejected". Questions never see a rejected one.
+ALTER TABLE invoices ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'approved';
 
 -- Originals behind the placeholders. The read-only role for questions must not be granted this table.
 CREATE TABLE IF NOT EXISTS pii (
@@ -71,6 +74,9 @@ CREATE TABLE IF NOT EXISTS reviews (
     reviewer   text,
     decided_at timestamptz
 );
+
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS uploader text NOT NULL DEFAULT 'system';
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS payload jsonb;  -- a purchase order waiting to be accepted
 
 -- Append only: the triggers refuse every change.
 CREATE TABLE IF NOT EXISTS audit_log (

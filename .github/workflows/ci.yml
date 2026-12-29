@@ -31,5 +31,7 @@ jobs:
         run: uv run python -m evals.risk --replay --check
       - name: No more injection attacks get through (saved replies)
         run: uv run python -m evals.injection --replay --check
-      - name: The app image builds
-        run: docker build -q .
+      - name: The app image builds and its imports work
+        run: |
+          docker build -q -t finlens .
+          docker run --rm finlens python -c "import finlens.api.app, langfuse, rapidocr_onnxruntime"

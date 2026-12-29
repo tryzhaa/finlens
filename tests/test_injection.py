@@ -1,7 +1,7 @@
 import pymupdf
 import pytest
 
-from finlens.ingest.pdf import has_hidden_text, read_pages
+from finlens.ingest.pdf import read_pages, warnings
 from finlens.protect.injection import strip_instructions
 
 
@@ -18,13 +18,13 @@ def pdf(path, **hidden):
                                  {"fill_opacity": 0, "stroke_opacity": 0}])
 def test_hidden_text_is_dropped_and_noticed(tmp_path, how):
     path = pdf(tmp_path / "a.pdf", **how)
-    assert has_hidden_text(path)
+    assert "hidden_text" in warnings(path)
     assert "secret" not in read_pages(path)[0].text and "Total" in read_pages(path)[0].text
     assert "secret" in read_pages(path, keep_hidden=True)[0].text
 
 
 def test_ordinary_text_is_not_hidden(tmp_path):
-    assert not has_hidden_text(pdf(tmp_path / "a.pdf"))
+    assert not warnings(pdf(tmp_path / "a.pdf"))
 
 
 @pytest.mark.parametrize("line", [

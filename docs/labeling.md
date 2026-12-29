@@ -29,4 +29,7 @@ Invoices are judged in the order received (`received_at`, then id), using only t
 | `duplicate` | an earlier invoice has the same vendor, number, issue date and total |
 | `near_duplicate` | not a duplicate, but an earlier invoice has the same vendor, issue date and total |
 
+The agent also queues for reasons that are not planted error types: a repeated invoice number, another
+company's GSTIN, a second account number, purchase order problems, and anything unread or unrecognised.
+
 Only the later copy is flagged. Flagging the original as well counts as a false flag.

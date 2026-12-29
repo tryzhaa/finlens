@@ -13,7 +13,7 @@ from typing import Annotated
 
 import psycopg
 import pymupdf
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from psycopg import sql
@@ -23,11 +23,14 @@ from pydantic import BaseModel, Field
 from finlens.agent.invoice import process
 from finlens.ask.answer import Context, ask
 from finlens.observe import CapReached
+from finlens.protect.masking import mask
 from finlens.sql.run import connect_readonly, grant
 from finlens.store.db import init
-from finlens.store.ledger import decide_review, pending_reviews
+from finlens.store.ledger import audit, decide_review, pending_reviews
 
 MAX_BYTES, MAX_PAGES = 5_000_000, 20
+FAILED_LOGINS = 10  # a minute, from one address
+UNAVAILABLE = (urllib.error.URLError, TimeoutError, ConnectionError)
 
 
 @dataclass
@@ -38,7 +41,7 @@ class Settings:
     llm: object
     embedder: object
     schema: str = "public"
-    requests_per_minute: int = 30
+    requests_per_minute: int = 60
     sql_log: Path | None = None
     ocr: object = None  # reads scans; without it they are queued unread
 
@@ -66,21 +69,36 @@ def create_app(settings: Settings) -> FastAPI:
         init(conn)
         grant(conn, settings.schema)
 
-    app = FastAPI(title="FinLens")
+    # No schema or documentation pages: they would be open without a login.
+    app = FastAPI(title="FinLens", docs_url=None, redoc_url=None, openapi_url=None)
     basic = HTTPBasic()
     recent: dict[str, deque] = defaultdict(deque)
 
-    def user(given: Annotated[HTTPBasicCredentials, Depends(basic)]) -> str:
-        # Counted before the password is checked, so guessing is limited too.
-        now, calls = time.monotonic(), recent[given.username]
-        while calls and now - calls[0] > 60:
-            calls.popleft()
+    failures: dict[str, deque] = defaultdict(deque)
+
+    def within(window: deque, now: float) -> deque:
+        while window and now - window[0] > 60:
+            window.popleft()
+        return window
+
+    def user(request: Request, given: Annotated[HTTPBasicCredentials, Depends(basic)]) -> str:
+        # The web page passes the visitor's address on. The API itself is not public.
+        address = request.headers.get("x-forwarded-for", "").split(",")[-1].strip() or (
+            request.client.host if request.client else "")
+        now = time.monotonic()
+        for known in [a for a, w in failures.items() if not within(w, now)]:
+            del failures[known]
+        # Guesses are limited by where they come from, so they cannot lock a user out from elsewhere.
+        if len(failures.get(address, ())) >= FAILED_LOGINS:
+            raise HTTPException(429, "too many wrong logins, wait a minute")
+        expected = settings.users.get(given.username, "")
+        if not (secrets.compare_digest(given.password.encode(), expected.encode()) and expected):
+            failures[address].append(now)
+            raise HTTPException(401, "wrong name or password", {"WWW-Authenticate": "Basic"})
+        calls = within(recent[given.username], now)
         if len(calls) >= settings.requests_per_minute:
             raise HTTPException(429, "too many requests, wait a minute")
         calls.append(now)
-        expected = settings.users.get(given.username, "")
-        if not (secrets.compare_digest(given.password.encode(), expected.encode()) and expected):
-            raise HTTPException(401, "wrong name or password", {"WWW-Authenticate": "Basic"})
         return given.username
 
     Login = Annotated[str, Depends(user)]
@@ -89,9 +107,19 @@ def create_app(settings: Settings) -> FastAPI:
     def capped(_, problem):
         return JSONResponse({"detail": str(problem)}, 429)
 
-    @app.exception_handler(urllib.error.URLError)
     def unreachable(_, problem):
         return JSONResponse({"detail": "the model is not reachable"}, 503)
+
+    for kind in (*UNAVAILABLE, *_hosted_errors()):
+        app.add_exception_handler(kind, unreachable)
+
+    @app.middleware("http")
+    async def small_bodies(request: Request, call_next):
+        # Refused before anything is read. A body without a length is limited by the proxy.
+        length = request.headers.get("content-length", "0")
+        if not length.isdigit() or int(length) > MAX_BYTES + 100_000:
+            return JSONResponse({"detail": "the request is too large"}, 413)
+        return await call_next(request)
 
     @app.get("/health")
     def health():
@@ -110,16 +138,16 @@ def create_app(settings: Settings) -> FastAPI:
             path.write_bytes(body)
             try:
                 with pymupdf.open(path) as pdf:
+                    if pdf.needs_pass:
+                        raise HTTPException(415, "the PDF is password protected")
                     pages = pdf.page_count
             except pymupdf.FileDataError:
                 raise HTTPException(415, "the PDF cannot be opened") from None
             if not 0 < pages <= MAX_PAGES:
                 raise HTTPException(415, f"a PDF of 1 to {MAX_PAGES} pages")
-            with connect() as conn, conn.transaction():
-                # One arrival at a time, or two copies sent together would both look new.
-                conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (settings.schema,))
+            with connect() as conn:
                 outcome = process(conn, path, settings.llm, settings.vendors, embedder=settings.embedder,
-                                  filename=filename, ocr=settings.ocr)
+                                  filename=filename, ocr=settings.ocr, actor=name)
         return asdict(outcome)
 
     @app.post("/ask")
@@ -127,7 +155,12 @@ def create_app(settings: Settings) -> FastAPI:
         with connect() as admin, connect_readonly(settings.database_url, settings.schema) as readonly:
             context = Context(admin, readonly, settings.llm, settings.embedder, list(settings.vendors),
                               settings.sql_log, user=name)
-            answer = ask(body.question, context)
+            try:
+                answer = ask(body.question, context)
+            except Exception as problem:
+                audit(admin, "question_failed", None,
+                      {"question": mask(body.question).text, "error": type(problem).__name__}, actor=name)
+                raise
         return {"value": answer.value, "sources": [asdict(s) for s in answer.sources],
                 "route": answer.route, "query": answer.query}
 
@@ -154,6 +187,25 @@ def create_app(settings: Settings) -> FastAPI:
     return app
 
 
+def _hosted_errors() -> tuple:
+    try:
+        import anthropic
+    except ImportError:
+        return ()
+    return (anthropic.APIError,)
+
+
+def parse_users(text: str) -> dict[str, str]:
+    """"name:password,name:password". A password may not contain a comma and needs 8 characters."""
+    users = {}
+    for pair in filter(None, text.split(",")):
+        name, colon, password = pair.partition(":")
+        if not (name and colon and len(password) >= 8) or name == "system" or name in users:
+            raise ValueError("FINLENS_USERS must be name:password pairs, passwords of 8 or more characters")
+        users[name] = password
+    return users
+
+
 def settings_from_env() -> Settings:
     """FINLENS_USERS is "name:password,name:password". FINLENS_LLM is "ollama" (default) or "hosted"."""
     import json
@@ -164,7 +216,7 @@ def settings_from_env() -> Settings:
     from finlens.ingest.ocr import RapidOCREngine
     from finlens.observe import TracedLLM, langfuse_sink
 
-    users = dict(pair.split(":", 1) for pair in os.environ.get("FINLENS_USERS", "").split(",") if ":" in pair)
+    users = parse_users(os.environ.get("FINLENS_USERS", ""))
     ollama = os.environ.get("OLLAMA_URL", "http://localhost:11434")
     inner = HostedLLM() if os.environ.get("FINLENS_LLM") == "hosted" else OllamaLLM(url=ollama)
     data = Path(os.environ.get("FINLENS_DATA", "data"))

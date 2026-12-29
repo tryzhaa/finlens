@@ -19,6 +19,8 @@ _PATTERNS = {
     "PAN": r"\b[A-Z]{5}[0-9]{4}[A-Z]\b",
     # Only labelled names. The general spaCy model flagged "Bill" and "GSTIN" as people.
     "PERSON": r"(?<=\b(Contact([ \t]+Person)?|Attn|Attention)[ \t]*:[ \t]*)[^\s<][^\n]*",
+    # Any other long run of digits may be an account or an identity number. Last, so named kinds win.
+    "LONG_NUMBER": r"(?<![\w.,/+-])[0-9]{9,18}(?![\w/-]|[.,][0-9])",
 }
 _RECOGNIZERS = [
     PatternRecognizer(supported_entity=kind, patterns=[Pattern(kind, regex, 1.0)],

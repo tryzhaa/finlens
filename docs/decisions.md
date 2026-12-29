@@ -76,3 +76,23 @@
 - **Questions fell from 92% to 78%.** All 4 risk questions failed on wordings dev never had, and line items fell to 5 of 10. The two SQL examples added in week 8 helped only the wording they copied.
 - **Left unfixed on purpose.** Fixing from test results would turn the test split into a second dev split. The next fix needs new unseen questions to measure it.
 - **Not built:** the reranker (optional), AWS deployment, Langfuse cloud and a public demo link.
+
+## Review of weeks 6-8 (after the test run)
+A fresh review found four critical faults that every score had missed, because each score measured only the
+errors and attacks its author had thought of.
+- **Hidden text** under a white box, in light grey or at 4 pt got bad invoices approved. Now a word counts only
+  if removing the text changes the pixels where it is.
+- **The sender's title** decided whether an invoice was checked at all. Now only known titles count, and nothing
+  is filed away unchecked.
+- **Purchase orders** could be written by the sender and reused. Uploaded ones need a second person, and pay once.
+- **Zero, negative and dropped amounts** passed.
+- Also fixed: reused invoice numbers, another company's GSTIN, a second bank account, unread image pages,
+  rejected invoices in answers, audit gaps, a spend cap that parallel calls passed, a login limit that let a
+  stranger lock a user out, Markdown from documents shown in the web page, and published claims stronger than
+  the code.
+- **What changed in the numbers:** dev clean invoices queued fell from 15.4% to 11.5%, mostly because orders now
+  come from the books and not from reading scanned orders. That is a change of setup, not a better model.
+- **The earlier injection figures (52% to 19%, "hidden text 0%") were too kind:** only white text was tried,
+  and attacks that never worked were counted.
+- **Test was not rerun.** It has been seen, so a new number would not be a frozen-test result. A new set of
+  unseen layouts and question wordings is the next honest measurement.

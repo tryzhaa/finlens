@@ -16,42 +16,47 @@ synthetic data. **Do not use it on real documents or real money.**
 
 A hosted model (`claude-haiku-5-5`) can be switched in. It has never been run here and has no scores.
 
-## Measured on the frozen test split
-Run once, on 29 December 2026, at commit 54f51ec, after all changes to the pipeline.
-
-| Measure | Dev | Test |
+## Measured
+| Measure | Dev, current code | Test, commit 54f51ec |
 |---|---|---|
 | Field accuracy | 99.2% | 99.2% |
-| Bad invoices queued | 100% | 100% (68 of 68) |
-| Clean invoices queued | 15.4% | 6.2% |
-| Approved without a person | 37.0% | 38.8% |
-| Bad among approved | 0% | 0% |
+| Planted errors queued | 100% | 100% (68 of 68) |
+| Clean invoices queued | 11.5% | 6.2% |
+| Approved without a person | 38.7% | 38.8% |
+| Planted errors among approved | 0% | 0% |
 | Questions answered correctly | 92% | 78% (31 of 40) |
 | Citations correct | 88% | 72% |
 
-Test invoices use the same two layouts as dev, so this measures new documents, not new layouts. The rules
-were written from the same definitions that planted the errors. Real performance will be lower.
+The test split was run once, on 29 December 2026. A review afterwards found serious holes (see
+`docs/decisions.md`); the dev column is after fixing them, and the test column is not. Test uses the same two
+layouts as dev, so it measures new documents, not new layouts. The rules were written from the same
+definitions that planted the errors, so "planted errors queued" says nothing about other errors or fraud.
 
 ## Where it fails
 - **Questions phrased in ways the prompt has not seen.** On test, all 4 risk questions were wrong: 3 asked
   which invoice was received more than once and got "not found"; 1 about a total that does not add up got too
-  many invoices. Dev scored 4 of 4 on other risk wordings.
-- **Line-item questions:** 5 of 10 on test (7 of 10 on dev). The model judges each page and misses some.
-- **Planted text:** 19% of 42 injection attacks still succeed, mostly false statements in plain wording.
-- **Vendor names** are sometimes read as the page title; code corrects known vendors only.
-- **Scans** here are clean renderings with noise added. Real photos and handwriting are untested.
+  many invoices.
+- **Line-item questions:** 5 of 10 on test, 7 of 10 on dev.
+- **Visible false statements.** "Settlement currency: INR" reads like invoice text, and the model can believe it.
+- **The hidden-text check is a filter, not a proof.** It compares contrast and size; a determined sender may
+  find a setting it passes.
+- **Real documents would queue far more.** A logo or stamp over 2% of a page, a title not on the list or a
+  second account number all go to a person.
+- **One purchase order pays one invoice.** Part billing is queued.
 - **Line items are not extracted,** so line arithmetic and order quantities are not checked.
+- **Scans** here are clean renderings with noise added. Real photos and handwriting are untested.
 
 ## Risks and controls
 | Risk | Control | What remains |
 |---|---|---|
-| Wrong approval | Code decides; anything unread or doubtful is queued | An error the rules do not describe is approved |
-| Changed bank account | Compared with the vendor master | The master itself is trusted |
+| Wrong approval | Code decides; unreadable, unknown or doubtful documents are queued | An error the rules do not describe is approved |
+| Changed bank account | Compared with the vendor master; any other account number on the page is queued | An account written as words or in a small picture |
+| Invented purchase order | Uploaded orders need a second person | Two logins working together |
 | Personal data reaching a model or log | Masked first; the question login cannot read originals | Names in running text are not masked |
-| Model-written SQL | Single SELECT, checked, run by a read-only login | The checker alone can be bypassed; the login is the barrier |
-| Prompt injection | Hidden text dropped, instruction lines removed, code checks | Plain false statements |
-| Cost | Daily cap, rate limit, login | The cap can be passed by one call |
-| Accountability | Append-only audit log, human queue | The database owner can remove the triggers |
+| Model-written SQL | Single SELECT, checked, run by a read-only login that cannot see rejected invoices | The checker alone can be bypassed; the login is the barrier |
+| Prompt injection | Unseen text dropped, instruction lines removed, code checks | Plain false statements |
+| Cost | Worst-case cost set aside before each call, rate limit, login | Holds in one process only; the price table must be kept current |
+| Accountability | Append-only audit log with the uploader and reviewer, human queue | The database owner can remove the triggers |
 
 ## Monitoring if it were used
 Watch the share queued and its reasons, how often reviewers overturn a queue decision, how often a vendor is

@@ -16,7 +16,10 @@ st.caption("Invoice checking on synthetic data. Do not upload real documents.")
 def call(method: str, path: str, **kwargs):
     """The reply, or None after showing why not."""
     try:
-        response = requests.request(method, API + path, auth=st.session_state.auth, timeout=300, **kwargs)
+        # The API limits wrong logins by visitor, so it needs to know who is asking.
+        visitor = st.context.headers.get("X-Forwarded-For") or st.context.ip_address or "local"
+        response = requests.request(method, API + path, auth=st.session_state.auth, timeout=300,
+                                    headers={"X-Forwarded-For": visitor}, **kwargs)
     except requests.RequestException:
         st.error("The API is not reachable.")
         return None
@@ -46,7 +49,7 @@ with upload:
             if outcome["decision"] == "queued":
                 st.warning("Sent to the queue: " + ", ".join(outcome["reasons"]))
             else:
-                st.success(f"{outcome['decision'].title()} ({outcome['kind'].replace('_', ' ')})")
+                st.success("Approved")
 
 with questions:
     text = st.text_input("Question", placeholder="What did Monsoon Cloud Services bill in April 2026?")
@@ -58,8 +61,9 @@ with questions:
             if value is None:
                 st.info("Not found.")
             else:
-                st.subheader(", ".join(value) if isinstance(value, list) else value)
-                st.write("Sources: " + ", ".join(f"{s['file']} page {s['page']}" for s in answer["sources"]))
+                # st.text, never Markdown: these words come from documents.
+                st.text(", ".join(value) if isinstance(value, list) else value)
+                st.text("Sources: " + ", ".join(f"{s['file']} page {s['page']}" for s in answer["sources"]))
             if answer["query"]:
                 st.code(answer["query"], language="sql")
 
@@ -69,7 +73,10 @@ with queue:
         st.write("Nothing is waiting.")
     for review in waiting or []:
         left, approve, reject = st.columns([6, 1, 1])
-        left.write(f"**{review['filename']}**: {', '.join(review['reasons'])}")
+        order = review["payload"] or {}
+        left.text(f"{review['filename']}: {', '.join(review['reasons'])}  (from {review['uploader']})")
+        if order:
+            left.text(f"Order {order['number']}, {order['vendor']}, {order['total']}")
         for column, label, ok in ((approve, "Approve", True), (reject, "Reject", False)):
             pressed = column.button(label, key=f"{label}{review['id']}")
             if pressed and call("POST", f"/reviews/{review['id']}", json={"approve": ok}):
