@@ -42,7 +42,7 @@ uv run --group train python -m training.report
 
 ## Ask questions
 
-Stored fields are answered with SQL, run by a login that cannot read personal data or write. Questions about
+Stored fields are answered with SQL, run by a login that cannot read personal data or change invoices. Questions about
 what is printed on an invoice search its masked pages. Every answer cites a file and page, or says not found.
 Scores are in `evals/ask.md`. The scorer drops and rebuilds the schema `ask_eval`.
 

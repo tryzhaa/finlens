@@ -5,7 +5,8 @@ from pathlib import Path
 
 from psycopg import Connection
 
-from finlens.ask.filters import parse_filters, unknown_vendor
+from finlens.ask.filters import parse_filters, unknown_vendor, with_vendor_as_stored
+from finlens.protect.masking import mask
 
 
 @dataclass(frozen=True)
@@ -52,7 +53,9 @@ def first_receipt(conn: Connection, document_id: int) -> str | None:
 def ask(question: str, context: Context) -> Answer:
     from finlens.ask import sql_route, text_route
 
+    question = mask(question).text  # nothing personal reaches a model, an index or the log
     filters = parse_filters(question, context.vendors)
+    question = with_vendor_as_stored(question, filters.vendor)
     if unknown_vendor(question, context.vendors) or (filters.number and not context.admin.execute(
             "SELECT 1 FROM invoices WHERE upper(number) = %s", (filters.number,)).fetchone()):
         return Answer(None, [], "none")

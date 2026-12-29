@@ -24,7 +24,7 @@ from finlens.ask.text_route import candidate_pages
 from finlens.extract.llm import CachedLLM, OllamaLLM
 from finlens.index.embed import CachedEmbedder, OllamaEmbedder
 from finlens.index.search import rank
-from finlens.index.store import add_pages
+from finlens.index.store import add_pages, correct_vendor
 from finlens.ingest.pdf import NoTextError, read_pages
 from finlens.sql.run import connect_readonly, grant
 from finlens.store.db import init
@@ -76,7 +76,7 @@ def check_regression(now: dict, baseline: dict) -> None:
         raise SystemExit("Regression: " + ", ".join(worse))
 
 
-def ingest(conn, docs: list[dict], llm, embedder) -> None:
+def ingest(conn, docs: list[dict], llm, embedder, vendors: list[str]) -> None:
     run(docs, llm, conn)
     for doc in docs:
         path = DATA / "out" / "docs" / doc["file"]
@@ -87,6 +87,7 @@ def ingest(conn, docs: list[dict], llm, embedder) -> None:
         (document,) = conn.execute("SELECT id FROM documents WHERE file_hash = %s",
                                    (hashlib.sha256(path.read_bytes()).hexdigest(),)).fetchone()
         add_pages(conn, document, [p.text for p in pages], embedder)
+        correct_vendor(conn, document, vendors)
 
 
 def search_scores(context: Context, questions: list[dict], copy_key: dict) -> dict:
@@ -159,7 +160,7 @@ def main(argv: list[str] | None = None) -> None:
         admin.execute(f"CREATE SCHEMA {SCHEMA}")
         admin.execute(f"SET search_path TO {SCHEMA}, public")
         init(admin)
-        ingest(admin, invoices, llm, embedder)
+        ingest(admin, invoices, llm, embedder, vendors)
         grant(admin, SCHEMA)
         log = Path(EVALS / "ask_sql.log")
         log.unlink(missing_ok=True)

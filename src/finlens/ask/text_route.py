@@ -34,6 +34,7 @@ def candidate_pages(conn: Connection, filters: Filters) -> list[PageRow]:
         number, issued = stored.get(document, (None, None))
         return ((not filters.vendor or squash(filters.vendor) in text[document])
                 and (not filters.month or bool(issued) and issued.month == filters.month)
+                and (not filters.year or bool(issued) and issued.year == filters.year)
                 and (not filters.number or bool(number) and number.upper() == filters.number))
 
     return [page for page in pages if matches(page.document_id)]

@@ -34,11 +34,12 @@
 
 
 ## Week 5
-- **Result on dev (40 questions):** 75% of answers and 70% of citations correct. Sums, counts and max answers are all correct; not-found is 1 of 4, risk 2 of 4. Table: `evals/ask.md`. The intervals are wide.
-- **The model judges one page at a time** and must quote the line it relies on. Invoice numbers come from the database. It still quotes tax or PO lines as a discount or vehicle number, so not-found is weak.
-- **Prompt fixes, from dev errors:** the first run scored 60%. An SQL example for one invoice's value and the quoting rule raised it to 75%. A further round of rules scored 70% (the model began reading "due" as the issue date) and was reverted.
-- **Search methods barely differ.** With vendor and month filters the pool is a few pages: keyword, vector and hybrid all score 77-79% recall@5. With the month filter off all fall to 20-26%, which mostly shows that none of them can find a month in printed dates, not which finds items better. Filtering does the work here.
-- **Paraphrases did not hurt keyword search:** with filters on it scored higher on paraphrased questions than on printed names, so this set does not show what vectors add.
-- **Scans still cost answers:** a dev lookup and a citation on a max question depend on scanned pages.
-- **SQL that reads no table is rejected,** so the model cannot type an answer into the query.
+- **Result on dev (40 questions):** 75% of answers and 70% of citations correct. Sums, counts and max answers are all correct, but only in the one wording each template uses. Risk is 2 of 4. Table: `evals/ask.md`. With 3 to 10 questions per type, a score of 100% says little; the bootstrap interval cannot show that.
+- **Not-found is effectively 0 of 3.** The table says 1 of 4, but that one asks about a scanned invoice that was never read, so it is refused before any search.
+- **Wording matters:** "What did Monsoon Cloud Services bill in total in April 2026?" returns an invoice number, not an amount.
+- **The model judges one page at a time** and must quote the line it relies on. Invoice numbers come from the database. It still quotes tax or PO lines as a discount or vehicle number.
+- **Prompt fixes, from dev errors:** the first run scored 60%. An SQL example for one invoice's value and the quoting rule raised it to 75%. A further round of rules scored 70% and was reverted.
+- **Search:** with vendor and month filters the pool is a few pages and keyword, vector and hybrid all score 77-79% recall@5. The best possible is 83% (72% for printed names, 94% for paraphrases, because the printed questions have more right pages), so the two wordings cannot be compared by their raw recall. With the month filter off on paraphrases, vector leads: recall@5 26% and MRR 0.50, against 11% and 0.33 for keyword. That is 5 questions, so it is weak evidence. Filtering does most of the work.
+- **Scans cost answers without saying so:** they are left out of sums and max.
+- **Review fixes:** a vendor stored as the page title made a real total too low, so a known vendor printed on the pages now replaces an unknown stored one. Also fixed: other capitals, unknown vendors in other wordings, other years, numbers typed into the query, badly shaped results, and personal details in the question.
 - **Database port:** `FINLENS_DB_PORT` moves the compose database when 5432 is taken.

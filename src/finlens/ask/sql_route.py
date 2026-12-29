@@ -48,17 +48,33 @@ _SCHEMA = {"type": "object", "required": ["sql", "field"], "properties": {
     "sql": {"type": "string"}, "field": {"type": "string", "enum": _FIELDS}}}
 
 
+def _from_the_data(tree: exp.Expression) -> None:
+    """An answer the model typed into the query did not come from the data."""
+    if not tree.find(exp.Table) or tree.find(exp.Values):
+        raise ValueError("the query must read the tables, without VALUES")
+    for select in tree.find_all(exp.Select):
+        for column in select.expressions:
+            # A value in a WHERE inside a subquery only filters; anywhere else it could become the answer.
+            if any(not literal.find_ancestor(exp.Where) for literal in column.find_all(exp.Literal)):
+                raise ValueError("do not write numbers or text into the selected columns")
+    answer = next((c for c in tree.expressions if c.alias_or_name == "answer"), None)
+    if answer is not None and not answer.find(exp.Column, exp.Count):
+        raise ValueError("answer must come from a column or a count")
+
+
 def _run(reply: str, context: Context) -> tuple[list[dict], str]:
     wanted = json.loads(reply)
     query, field = wanted["sql"], wanted["field"]
     if field not in _FIELDS:
         raise ValueError(f"unknown field: {field}")
     rows = run_select(context.readonly, query, context.log)
-    # An answer the model typed into the query did not come from the data.
-    if not sqlglot.parse_one(query, read="postgres").find(exp.Table):
-        raise ValueError("the query must read a table")
+    _from_the_data(sqlglot.parse_one(query, read="postgres"))
     if rows and set(rows[0]) != {"answer", "document_ids"}:
         raise ValueError("return exactly the columns answer and document_ids")
+    for row in rows:
+        ids = row["document_ids"] if isinstance(row["document_ids"], list) else [row["document_ids"]]
+        if not all(i is None or type(i) is int for i in ids):
+            raise ValueError("document_ids must be a flat array of document_id")
     return rows, field
 
 

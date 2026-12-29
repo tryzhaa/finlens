@@ -8,7 +8,7 @@ from finlens.ask.answer import Answer, Context, Source, ask
 from finlens.ask.filters import Filters, parse_filters, unknown_vendor
 from finlens.extract.llm import Reply
 from finlens.extract.schema import InvoiceFields
-from finlens.index.store import add_pages
+from finlens.index.store import add_pages, correct_vendor
 from finlens.sql.run import connect_readonly, grant
 from finlens.store.db import init, save
 
@@ -19,7 +19,7 @@ VENDORS = ["Monsoon Cloud Services", "Blue Kite Stationery"]
 
 def test_filters_read_vendor_month_and_number():
     q = "Which monsoon  cloud services invoices from April 2026 include web hosting?"
-    assert parse_filters(q, VENDORS) == Filters("Monsoon Cloud Services", 4, None)
+    assert parse_filters(q, VENDORS) == Filters("Monsoon Cloud Services", 4, None, 2026)
     assert parse_filters("What is the total on invoice mcs-2026-017?", VENDORS) == Filters(
         None, None, "MCS-2026-017")
     assert parse_filters("Is invoice BKS-2026-001-R due?", VENDORS).number == "BKS-2026-001-R"
@@ -164,3 +164,55 @@ def test_a_match_must_quote_a_line_that_is_on_the_page(context, quote):
     answer = run(context, "What discount was given on invoice MCS-2026-001?", TEXT,
                  page_word="Cloud hosting", quote=quote)
     assert (answer.value, answer.sources) == (None, [])
+
+
+@needs_db
+def test_a_wrongly_extracted_vendor_is_corrected_so_sql_counts_it(context):
+    for (document,) in context.admin.execute("SELECT id FROM documents").fetchall():
+        correct_vendor(context.admin, document, VENDORS)
+    assert [v for (v,) in context.admin.execute("SELECT vendor FROM invoices ORDER BY number")] == [
+        "Blue Kite Stationery", "Monsoon Cloud Services", "Monsoon Cloud Services"]
+
+
+@needs_db
+def test_the_model_sees_the_vendor_as_stored_and_no_personal_details(context):
+    run(context, "What did MONSOON   cloud services bill? Call +91 90000 00001", SQL, SUM)
+    for _, user, _ in context.llm.calls:
+        assert user.startswith("What did Monsoon Cloud Services bill?") and "90000" not in user
+
+
+@pytest.mark.parametrize("question", ["Which Nobody Ltd invoices from April 2026 include web hosting?",
+                                      "What is the total billed to Nobody Ltd in April 2026?"])
+def test_unknown_vendor_is_seen_in_other_wordings(question):
+    assert unknown_vendor(question, VENDORS)
+
+
+@pytest.mark.parametrize("question", ["How many invoices from Jan 2026 are there?",
+                                      "Which GST invoices include chairs?",
+                                      "Which invoices were billed to Demo Traders?",
+                                      "Which invoices include Cloud hosting?"])
+def test_ordinary_words_are_not_an_unknown_vendor(question):
+    assert not unknown_vendor(question, VENDORS)
+
+
+@needs_db
+def test_another_year_is_not_found(context):
+    answer = run(context, "Which Monsoon Cloud Services invoices from April 2025 include web hosting?", TEXT,
+                 page_word="Cloud hosting")
+    assert (answer.value, answer.sources) == (None, [])
+
+
+@needs_db
+@pytest.mark.parametrize("select", [
+    "999999 AS answer, ARRAY[document_id] AS document_ids FROM invoices",
+    "sum(total) * 10 AS answer, array_agg(document_id) AS document_ids FROM invoices",
+    "x AS answer, ARRAY[document_id] AS document_ids FROM (SELECT 7 AS x, document_id FROM invoices) t",
+    "x.v AS answer, ARRAY[document_id] AS document_ids FROM invoices, (VALUES (7)) x(v)",
+    "total AS answer, ARRAY[number] AS document_ids FROM invoices",
+    "total AS answer, number AS document_ids FROM invoices",
+    "sum(total) AS answer, array_agg(ARRAY[document_id]) AS document_ids FROM invoices"])
+def test_typed_numbers_and_bad_document_ids_are_retried_not_crashed(context, select):
+    reply = {"sql": f"SELECT {select}", "field": "total"}
+    answer = run(context, "What did they bill?", SQL, reply, reply)
+    assert (answer.value, answer.sources) == (None, [])
+    assert "rejected" in context.llm.calls[2][1]
