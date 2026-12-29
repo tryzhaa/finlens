@@ -185,7 +185,7 @@ def main(argv: list[str] | None = None) -> None:
     (EVALS / "ask_last_run.json").write_text(json.dumps(records, indent=1, default=str) + "\n")
     print(text)
     if not args.replay:
-        (EVALS / "ask.md").write_text(text)
+        (EVALS / ("ask.md" if args.split == "dev" else "ask_test.md")).write_text(text)
     if args.update_baseline:
         BASELINE.write_text(json.dumps(scores, indent=1) + "\n")
     elif args.split == "dev" and BASELINE.exists():

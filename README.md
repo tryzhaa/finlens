@@ -1,8 +1,51 @@
 # FinLens
 
-An assistant that reads invoices, checks them and answers questions about them. Work in progress: see
-[docs/design.md](docs/design.md) for the plan and [evals/results.md](evals/results.md) for scores.
-All data is synthetic.
+Reads invoices, checks them, approves the clean ones, queues the rest for a person, and answers questions
+with a page citation. A portfolio project on synthetic data only.
+
+![The exception queue](docs/demo/queue.png)
+
+[30-second demo video](docs/demo/demo.webm) · [model card and risk note](docs/model-card.md) ·
+[design](docs/design.md) · [what failed and what changed](docs/decisions.md)
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[PDF] --> R[read text, or OCR a scan]
+    R --> M[mask personal details]
+    M --> X[model reads the fields]
+    X --> C{code checks: sums, GST, vendor master,<br/>earlier invoices, purchase order}
+    C -->|all pass| A[approved]
+    C -->|anything else| Q[queue for a person]
+    R --> I[(masked pages)]
+    Qn[question] --> T{stored field or page text?}
+    T -->|field| S[model writes SQL, read-only login]
+    T -->|page| I
+    S --> N[answer with citation, or not found]
+    I --> N
+    A --> L[(append-only audit log)]
+    Q --> L
+    N --> L
+```
+
+The model reads and searches. Code decides what is approved.
+
+## Results
+
+| Measure | Dev | Test (frozen, run once) |
+|---|---|---|
+| Field accuracy | 99.2% | 99.2% |
+| Bad invoices queued | 100% | 100% (68 of 68) |
+| Clean invoices queued | 15.4% | 6.2% |
+| Approved without a person | 37.0% | 38.8% |
+| Bad among approved | 0% | 0% |
+| Questions answered correctly | 92% | 78% |
+| Citations correct | 88% | 72% |
+| Injection attacks that succeed (defences off, then on) | 52%, 19% | no test set |
+
+Synthetic data, the same layouts in dev and test, and rules written from the definitions that planted the
+errors: **these are optimistic.** Questions fail on wordings the prompt has not seen; see the model card.
 
 ## Run it
 

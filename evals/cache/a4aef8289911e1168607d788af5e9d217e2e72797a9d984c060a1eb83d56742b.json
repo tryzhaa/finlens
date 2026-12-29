@@ -1,0 +1,1 @@
+{"text": "{\n  \"sql\": \"SELECT due_date AS answer, ARRAY[document_id] AS document_ids FROM invoices WHERE number = 'CHC-2026-032'\",\n  \"field\": \"due_date\"\n}", "input_tokens": 785, "output_tokens": 48, "seconds": 0.883}

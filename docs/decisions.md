@@ -70,3 +70,9 @@
 - **Two question faults:** a right SQL answer was rejected because its column had the field's name, and two risk questions got wrong SQL. Fixed in code and with two more examples in the prompt. The examples mirror dev wording, so test says more than dev here.
 - **A service item was treated as a detail** ("technician call-out") and refused by the not-found guard.
 - **Still open:** line-item questions stay at 7 of 10. Optional reranker not built: the right pages are already retrieved, the misses are in the page judgement.
+
+## Frozen test run (29 December 2026, commit 54f51ec)
+- **Extraction and risk held up:** 99.2% fields, every bad invoice queued, none approved was bad.
+- **Questions fell from 92% to 78%.** All 4 risk questions failed on wordings dev never had, and line items fell to 5 of 10. The two SQL examples added in week 8 helped only the wording they copied.
+- **Left unfixed on purpose.** Fixing from test results would turn the test split into a second dev split. The next fix needs new unseen questions to measure it.
+- **Not built:** the reranker (optional), AWS deployment, Langfuse cloud and a public demo link.
