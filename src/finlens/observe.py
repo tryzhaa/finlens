@@ -3,7 +3,7 @@
 Only counts are recorded, never the prompt or the reply."""
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # US dollars per million input and output tokens, for prompts up to 100K tokens.
@@ -31,7 +31,7 @@ class TracedLLM:
     def spent_today(self) -> float:
         if not self.trace.exists():
             return 0.0
-        today = datetime.now(timezone.utc).date().isoformat()
+        today = datetime.now(UTC).date().isoformat()
         entries = (json.loads(line) for line in self.trace.read_text().splitlines())
         return sum(e["cost_usd"] for e in entries if e["at"].startswith(today))
 
@@ -40,7 +40,7 @@ class TracedLLM:
         if self.cap is not None and self.spent_today() >= self.cap:
             raise CapReached(f"today's model budget of ${self.cap} is used up")
         reply = self.inner.complete(system, user, schema)
-        entry = {"at": datetime.now(timezone.utc).isoformat(), "model": self.model,
+        entry = {"at": datetime.now(UTC).isoformat(), "model": self.model,
                  "input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
                  "seconds": reply.seconds,
                  "cost_usd": price(self.model, reply.input_tokens, reply.output_tokens)}
