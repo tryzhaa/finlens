@@ -54,3 +54,38 @@ CREATE TABLE IF NOT EXISTS pages (
     embedding   vector(768) NOT NULL,
     UNIQUE (document_id, page)
 );
+
+CREATE TABLE IF NOT EXISTS purchase_orders (
+    number text PRIMARY KEY,
+    vendor text NOT NULL,
+    total  numeric(14, 2) NOT NULL
+);
+
+-- The exception queue. One row per arrival that code would not approve on its own.
+CREATE TABLE IF NOT EXISTS reviews (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    file_hash  text NOT NULL,
+    filename   text NOT NULL,
+    reasons    text[] NOT NULL,
+    status     text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    reviewer   text,
+    decided_at timestamptz
+);
+
+-- Append only: the triggers refuse every change.
+CREATE TABLE IF NOT EXISTS audit_log (
+    id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    at        timestamptz NOT NULL DEFAULT now(),
+    actor     text NOT NULL,
+    event     text NOT NULL,
+    file_hash text,
+    detail    jsonb NOT NULL
+);
+CREATE OR REPLACE FUNCTION audit_is_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'the audit log is append only';
+END $$;
+CREATE OR REPLACE TRIGGER audit_rows BEFORE UPDATE OR DELETE ON audit_log
+    FOR EACH ROW EXECUTE FUNCTION audit_is_append_only();
+CREATE OR REPLACE TRIGGER audit_truncate BEFORE TRUNCATE ON audit_log
+    FOR EACH STATEMENT EXECUTE FUNCTION audit_is_append_only();

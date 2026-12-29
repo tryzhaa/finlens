@@ -23,12 +23,18 @@ def load_pages(conn: Connection) -> list[PageRow]:
     return [PageRow(*row) for row in found]
 
 
+def known_vendor(text: str, vendors: list[str]) -> str | None:
+    """The one known vendor named in the text, if there is exactly one."""
+    text = " ".join(text.split()).casefold()
+    printed = [v for v in vendors if v.casefold() in text]
+    return printed[0] if len(printed) == 1 else None
+
+
 def correct_vendor(conn: Connection, document_id: int, vendors: list[str]) -> None:
     """SQL filters on the stored vendor. When extraction stored something that is no known vendor (a title,
     say) and exactly one known name is on the pages, use that name."""
     found = conn.execute("SELECT text FROM pages WHERE document_id = %s ORDER BY page", (document_id,))
-    text = " ".join(" ".join(t.split()) for (t,) in found).casefold()
-    printed = [v for v in vendors if v.casefold() in text]
-    if len(printed) == 1:
+    text = " ".join(t for (t,) in found)
+    if vendor := known_vendor(text, vendors):
         conn.execute("UPDATE invoices SET vendor = %s WHERE document_id = %s AND NOT vendor = ANY(%s)",
-                     (printed[0], document_id, vendors))
+                     (vendor, document_id, vendors))

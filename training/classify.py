@@ -6,19 +6,12 @@ import torch
 from torch import nn
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
+from finlens.classify.title import title_rule  # noqa: F401  (compared in training.report)
 from training.data import ROOT, SEED
 from training.ner import BASE_MODEL, DEVICE
 
 CLASSES = ("invoice", "purchase_order", "credit_note", "receipt")
 _BUCKETS = 2**14
-
-
-def title_rule(text: str) -> str:
-    title = text.split("\n", 1)[0].lower()
-    for word, kind in (("purchase order", "purchase_order"), ("credit", "credit_note"), ("receipt", "receipt")):
-        if word in title:
-            return kind
-    return "invoice"
 
 
 def _bag(text: str) -> torch.Tensor:
