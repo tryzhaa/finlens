@@ -266,3 +266,19 @@ def test_each_question_is_audited_with_its_route_and_sql(context):
     (first,), (second,) = context.admin.execute("SELECT detail FROM audit_log ORDER BY id").fetchall()
     assert first["route"] == "sql" and first["query"] == query and "9876543210" not in first["question"]
     assert second["route"] == "refused" and second["answer"] is None
+
+
+@needs_db
+def test_the_answer_column_may_carry_the_field_name(context):
+    query = "SELECT vendor, ARRAY[document_id] AS document_ids FROM invoices WHERE number = 'MCS-2026-001'"
+    answer = run(context, "Which vendor issued invoice MCS-2026-001?", {"route": "sql"},
+                 {"sql": query, "field": "vendor"})
+    assert answer.value == "Monsoon Cloud Services"
+
+
+@needs_db
+def test_a_typed_value_under_another_column_name_is_still_refused(context):
+    query = "SELECT 'Nobody' AS vendor, ARRAY[document_id] AS document_ids FROM invoices"
+    bad = {"sql": query, "field": "vendor"}
+    answer = run(context, "Which vendor issued invoice MCS-2026-001?", {"route": "sql"}, bad, bad)
+    assert answer.value is None

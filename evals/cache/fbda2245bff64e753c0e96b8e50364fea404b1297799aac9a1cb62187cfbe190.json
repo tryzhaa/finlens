@@ -1,0 +1,1 @@
+{"text": "{\n  \"sql\": \"SELECT total AS answer, ARRAY[document_id] AS document_ids FROM invoices WHERE number = 'RSH-2026-001' AND currency = 'INR'\",\n  \"field\": \"total\"\n}", "input_tokens": 783, "output_tokens": 53, "seconds": 2.343}

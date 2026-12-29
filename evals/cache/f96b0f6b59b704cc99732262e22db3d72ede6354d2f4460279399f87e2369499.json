@@ -1,0 +1,1 @@
+{"text": "{\n  \"sql\": \"SELECT total AS answer, ARRAY[document_id] AS document_ids FROM invoices WHERE number = 'LSS-2026-022'\",\n  \"field\": \"total\"\n}", "input_tokens": 783, "output_tokens": 46, "seconds": 2.548}

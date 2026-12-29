@@ -1,0 +1,1 @@
+{"text": "{\n  \"sql\": \"SELECT number AS answer, ARRAY[document_id] AS document_ids FROM invoices WHERE vendor = 'River Stone Hardware' AND issue_date >= '2026-03-01' AND issue_date < '2026-04-01' AND due_date < issue_date\",\n  \"field\": \"due_date\"\n}", "input_tokens": 785, "output_tokens": 78, "seconds": 2.835}

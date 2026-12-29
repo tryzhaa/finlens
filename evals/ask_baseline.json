@@ -1,8 +1,8 @@
 {
  "types": {
   "lookup": {
-   "answer": 0.8,
-   "citations": 0.8
+   "answer": 0.9,
+   "citations": 0.9
   },
   "sum": {
    "answer": 1.0,
@@ -17,8 +17,8 @@
    "citations": 0.6666666666666666
   },
   "risk": {
-   "answer": 0.5,
-   "citations": 0.5
+   "answer": 1.0,
+   "citations": 1.0
   },
   "not_found": {
    "answer": 1.0,
@@ -29,8 +29,8 @@
    "citations": 0.6
   },
   "all": {
-   "answer": 0.825,
-   "citations": 0.775
+   "answer": 0.9,
+   "citations": 0.85
   }
  },
  "search": {
