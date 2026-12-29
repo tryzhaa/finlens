@@ -40,6 +40,7 @@ class Settings:
     schema: str = "public"
     requests_per_minute: int = 30
     sql_log: Path | None = None
+    ocr: object = None  # reads scans; without it they are queued unread
 
 
 class Question(BaseModel):
@@ -118,7 +119,7 @@ def create_app(settings: Settings) -> FastAPI:
                 # One arrival at a time, or two copies sent together would both look new.
                 conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (settings.schema,))
                 outcome = process(conn, path, settings.llm, settings.vendors, embedder=settings.embedder,
-                                  filename=filename)
+                                  filename=filename, ocr=settings.ocr)
         return asdict(outcome)
 
     @app.post("/ask")
@@ -160,6 +161,7 @@ def settings_from_env() -> Settings:
     from finlens.extract.hosted import HostedLLM
     from finlens.extract.llm import OllamaLLM
     from finlens.index.embed import OllamaEmbedder
+    from finlens.ingest.ocr import RapidOCREngine
     from finlens.observe import TracedLLM, langfuse_sink
 
     users = dict(pair.split(":", 1) for pair in os.environ.get("FINLENS_USERS", "").split(",") if ":" in pair)
@@ -172,7 +174,7 @@ def settings_from_env() -> Settings:
                     langfuse_sink())
     vendors = {v["name"]: v for v in json.loads((data / "vendors.json").read_text())}
     return Settings(os.environ["DATABASE_URL"], users, vendors, llm, OllamaEmbedder(url=ollama),
-                    sql_log=state / "sql.log")
+                    sql_log=state / "sql.log", ocr=RapidOCREngine())
 
 
 def app() -> FastAPI:

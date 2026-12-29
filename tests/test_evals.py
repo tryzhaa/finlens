@@ -63,7 +63,7 @@ def fake_run(tmp_path, monkeypatch):
     def go(correct: bool, *argv):
         record = {"id": "a", "failure": None, "seconds": 1.0, "tokens": 1,
                   "correct": {"total": correct, "vendor": True}}
-        monkeypatch.setattr(runner, "run", lambda docs, llm, conn=None: [record])
+        monkeypatch.setattr(runner, "run", lambda docs, llm, conn=None, ocr=None: [record])
         monkeypatch.setattr(runner, "EVALS", tmp_path)
         monkeypatch.delenv("DATABASE_URL", raising=False)
         main(list(argv))

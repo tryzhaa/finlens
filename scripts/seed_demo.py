@@ -12,6 +12,7 @@ from evals.run import DATA, DEFAULT_MODEL, EVALS
 from finlens.agent.invoice import process
 from finlens.extract.llm import CachedLLM, OllamaLLM
 from finlens.index.embed import CachedEmbedder, OllamaEmbedder
+from finlens.ingest.ocr import CachedOCR, RapidOCREngine
 from finlens.store.db import init
 
 # Two clean, a bank mismatch, a changed total, and a scan.
@@ -34,7 +35,8 @@ def main() -> None:
             if doc["doc_type"] == "invoice" and doc["split"] == "train":
                 load_ledger(conn, doc)
         for doc in (d for d in docs if d["id"] in (*DEMO, scan)):
-            outcome = process(conn, DATA / "out" / "docs" / doc["file"], llm, master, embedder=embedder)
+            outcome = process(conn, DATA / "out" / "docs" / doc["file"], llm, master, embedder=embedder,
+                              ocr=CachedOCR(RapidOCREngine(), EVALS / "cache"))
             print(doc["id"], outcome.decision, ", ".join(outcome.reasons))
 
 

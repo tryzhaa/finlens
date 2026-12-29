@@ -18,7 +18,8 @@ from finlens.extract.confidence import confidence
 from finlens.extract.extractor import PROMPT_VERSION, extract
 from finlens.extract.llm import CachedLLM, OllamaLLM
 from finlens.extract.schema import InvoiceFields
-from finlens.ingest.pdf import NoTextError, read_pages
+from finlens.ingest.ocr import CachedOCR, RapidOCREngine
+from finlens.ingest.pdf import NoTextError, read_document
 from finlens.validate.checks import check
 
 ROOT = Path(__file__).parent.parent
@@ -33,7 +34,7 @@ def pick_documents(docs: list[dict], split: str, limit: int | None, final: bool)
     return [d for d in docs if d["doc_type"] == "invoice" and d["split"] == split][:limit]
 
 
-def run(docs: list[dict], llm, conn=None) -> list[dict]:
+def run(docs: list[dict], llm, conn=None, ocr=None) -> list[dict]:
     """One record per document: per-field correctness and what it cost."""
     master = {v["name"]: v["state"] for v in json.loads((DATA / "vendors.json").read_text())}
     records = []
@@ -41,7 +42,7 @@ def run(docs: list[dict], llm, conn=None) -> list[dict]:
         path = DATA / "out" / "docs" / gold["file"]
         result, pages, reason = None, 0, None
         try:
-            read = read_pages(path)
+            read = read_document(path, ocr)
         except NoTextError:
             reason = "scan"
             with pymupdf.open(path) as pdf:
@@ -90,7 +91,7 @@ def results_row(split: str, model: str, records: list[dict]) -> tuple[str, dict]
 
 HEADER = """# Results
 
-Field accuracy over invoices, with a 95% interval. Scans count as wrong until OCR is added.
+Field accuracy over invoices, with a 95% interval. Before 30 Dec scans were not read and count as wrong.
 Limits: synthetic documents, and the prompt was tuned on dev. Test uses the same layouts as dev (T5, T6),
 so it measures new documents in familiar layouts, not unseen layouts.
 
@@ -125,7 +126,8 @@ def main(argv: list[str] | None = None) -> None:
         from finlens.store.db import init
         conn = psycopg.connect(url)
         init(conn)
-    records = run(docs, llm, conn)
+    ocr = CachedOCR(RapidOCREngine(), EVALS / "cache", replay_only=args.replay)
+    records = run(docs, llm, conn, ocr)
     if conn:
         conn.close()
 

@@ -18,6 +18,7 @@ from evals.run import DATA, DEFAULT_MODEL, EVALS
 from finlens.agent.invoice import process
 from finlens.extract.llm import CachedLLM, OllamaLLM
 from finlens.extract.schema import InvoiceFields
+from finlens.ingest.ocr import CachedOCR, RapidOCREngine
 from finlens.store.db import init, save
 
 SCHEMA = "risk_eval"
@@ -63,7 +64,7 @@ def load_ledger(conn, doc: dict) -> None:
     save(conn, f"ledger-{doc['id']}", doc["file"], doc["pages"], fields, "ledger", "-", doc["received_at"])
 
 
-def run(conn, docs: list[dict], llm, split: str) -> list[dict]:
+def run(conn, docs: list[dict], llm, split: str, ocr=None) -> list[dict]:
     master = {v["name"]: v for v in json.loads((DATA / "vendors.json").read_text())}
     records = []
     for doc in sorted(docs, key=lambda d: (d["received_at"], d["id"])):
@@ -71,7 +72,7 @@ def run(conn, docs: list[dict], llm, split: str) -> list[dict]:
             load_ledger(conn, doc)
         elif doc["split"] == split and doc["doc_type"] in ("invoice", "purchase_order"):
             outcome = process(conn, DATA / "out" / "docs" / doc["file"], llm, master,
-                              received_at=doc["received_at"])
+                              received_at=doc["received_at"], ocr=ocr)
             if doc["doc_type"] == "invoice":
                 records.append({"id": doc["id"], "errors": doc["planted_errors"], "scanned": doc["scanned"],
                                 "decision": outcome.decision, "reasons": outcome.reasons})
@@ -124,7 +125,8 @@ def main(argv: list[str] | None = None) -> None:
         conn.execute(f"SET search_path TO {SCHEMA}, public")
         conn.commit()
         init(conn)
-        records = run(conn, docs, llm, args.split)
+        ocr = CachedOCR(RapidOCREngine(), EVALS / "cache", replay_only=args.replay)
+        records = run(conn, docs, llm, args.split, ocr)
 
     text, summary = report(args.split, DEFAULT_MODEL, records)
     (EVALS / "risk_last_run.json").write_text(json.dumps(records, indent=1) + "\n")

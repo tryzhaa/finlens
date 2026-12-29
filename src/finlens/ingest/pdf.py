@@ -15,15 +15,15 @@ class Page:
     text: str
 
 
-def _rows(words: list) -> str:
-    """Join words whose baselines are within 3 points, left to right."""
-    rows: list[list] = []
+def rows(words: list, within: float = 3) -> str:
+    """Join words whose baselines are within `within` points, left to right."""
+    lines: list[list] = []
     for word in sorted(words, key=lambda w: (w[3], w[0])):
-        if rows and word[3] - rows[-1][0][3] <= 3:
-            rows[-1].append(word)
+        if lines and word[3] - lines[-1][0][3] <= within:
+            lines[-1].append(word)
         else:
-            rows.append([word])
-    return "\n".join(" ".join(w[4] for w in sorted(row, key=lambda w: w[0])) for row in rows)
+            lines.append([word])
+    return "\n".join(" ".join(w[4] for w in sorted(line, key=lambda w: w[0])) for line in lines)
 
 
 def _hidden(page) -> list:
@@ -46,7 +46,18 @@ def has_hidden_text(path: Path) -> bool:
 
 def read_pages(path: Path, keep_hidden: bool = False) -> list[Page]:
     with pymupdf.open(path) as pdf:
-        pages = [Page(n, _rows(_words(page, keep_hidden))) for n, page in enumerate(pdf, 1)]
+        pages = [Page(n, rows(_words(page, keep_hidden))) for n, page in enumerate(pdf, 1)]
     if not any(p.text.strip() for p in pages):
         raise NoTextError(f"{path.name} has no text layer")
     return pages
+
+
+def read_document(path: Path, ocr=None, keep_hidden: bool = False) -> list[Page]:
+    """The text layer, or what `ocr` reads from a scan. Without `ocr`, a scan raises NoTextError."""
+    try:
+        return read_pages(path, keep_hidden)
+    except NoTextError:
+        texts = ocr.read(path) if ocr else []
+        if not any(t.strip() for t in texts):
+            raise
+        return [Page(n, text) for n, text in enumerate(texts, 1)]

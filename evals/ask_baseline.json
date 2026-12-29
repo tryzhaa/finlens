@@ -1,8 +1,8 @@
 {
  "types": {
   "lookup": {
-   "answer": 0.9,
-   "citations": 0.9
+   "answer": 1.0,
+   "citations": 1.0
   },
   "sum": {
    "answer": 1.0,
@@ -29,8 +29,8 @@
    "citations": 0.6
   },
   "all": {
-   "answer": 0.9,
-   "citations": 0.85
+   "answer": 0.925,
+   "citations": 0.875
   }
  },
  "search": {
@@ -60,7 +60,7 @@
   },
   "keyword | month off | all": {
    "recall": 0.19873015873015873,
-   "mrr": 0.4458333333333333
+   "mrr": 0.4444444444444445
   },
   "keyword | month off | printed": {
    "recall": 0.28888888888888886,
@@ -96,7 +96,7 @@
   },
   "keyword | month off | paraphrase": {
    "recall": 0.10857142857142858,
-   "mrr": 0.325
+   "mrr": 0.32222222222222224
   },
   "vector | month off | paraphrase": {
    "recall": 0.259047619047619,

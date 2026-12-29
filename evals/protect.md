@@ -17,10 +17,10 @@ after a "Contact:" or "Attn:" label.
 
 False masks: 0 of 679 placeholders.
 
-## Checks on one invoice (105 invoices read)
+## Checks on one invoice (119 invoices read)
 
-Planted errors caught: 35 of 35. False flags: 0.
+Planted errors caught: 38 of 38. False flags: 3.
 
 ## Confidence
 
-Wrong fields marked low: 4 of 4. Right fields marked low: 40 of 1361.
+Wrong fields marked low: 11 of 13. Right fields marked low: 43 of 1534.

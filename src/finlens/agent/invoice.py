@@ -13,7 +13,7 @@ from finlens.classify.title import title_rule
 from finlens.extract.confidence import confidence
 from finlens.extract.extractor import PROMPT_VERSION, extract
 from finlens.index.store import add_pages, known_vendor
-from finlens.ingest.pdf import NoTextError, has_hidden_text, read_pages
+from finlens.ingest.pdf import NoTextError, has_hidden_text, read_document
 from finlens.protect.injection import strip_instructions
 from finlens.risk.rules import assess
 from finlens.store.db import save
@@ -42,7 +42,7 @@ class State(TypedDict, total=False):
 
 
 def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, received_at: str | None = None,
-            filename: str | None = None, defences: bool = True) -> Outcome:
+            filename: str | None = None, defences: bool = True, ocr=None) -> Outcome:
     """`master` is the vendor master by name. Call in the order documents arrive. `defences` is turned off
     only to measure what the injection defences are worth."""
     path = Path(path)
@@ -53,7 +53,7 @@ def process(conn: Connection, path: Path, llm, master: dict, *, embedder=None, r
         audit(conn, "received", file_hash, {"filename": name, "model": llm.model,
                                             "prompt_version": PROMPT_VERSION})
         try:
-            pages = read_pages(path, keep_hidden=not defences)
+            pages = read_document(path, ocr, keep_hidden=not defences)
         except NoTextError:
             return {"kind": "unknown", "reasons": ["unreadable"]}
         text = "\n".join(f"[page {p.number}]\n{p.text}" for p in pages)

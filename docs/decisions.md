@@ -62,3 +62,11 @@
 - **One app, three containers** (database, API, web page). The API is the only thing that touches the database or a model.
 - **A login is required for everything but the health check.** Passwords come from the environment; a public deployment sits behind HTTPS.
 - **Not done:** the AWS deployment and Langfuse cloud need accounts and money. The hosted model option is written and tested against a fake client only; it has never called the real service and is not scored.
+
+## Week 8: the three worst dev failures
+- **Scans were never read** (14 of 119 dev invoices). Added local OCR (RapidOCR). Extraction over all dev documents is 99.2%, every bad invoice is held, and none of the approved ones is bad. The catch rate went from 97% to 100% because a copy now has a readable original to match.
+- **Masking on OCR text:** the recogniser drops spaces ("BankA/c"), so the text is tidied before masking. 0 of 98 personal values survived on the dev scans. Real scans will be worse.
+- **Saved OCR is keyed by the file's bytes,** so CI replays it without running a model.
+- **Two question faults:** a right SQL answer was rejected because its column had the field's name, and two risk questions got wrong SQL. Fixed in code and with two more examples in the prompt. The examples mirror dev wording, so test says more than dev here.
+- **A service item was treated as a detail** ("technician call-out") and refused by the not-found guard.
+- **Still open:** line-item questions stay at 7 of 10. Optional reranker not built: the right pages are already retrieved, the misses are in the page judgement.

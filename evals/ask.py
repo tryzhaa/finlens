@@ -25,7 +25,8 @@ from finlens.extract.llm import CachedLLM, OllamaLLM
 from finlens.index.embed import CachedEmbedder, OllamaEmbedder
 from finlens.index.search import rank
 from finlens.index.store import add_pages, correct_vendor
-from finlens.ingest.pdf import NoTextError, read_pages
+from finlens.ingest.ocr import CachedOCR, RapidOCREngine
+from finlens.ingest.pdf import NoTextError, read_document
 from finlens.sql.run import connect_readonly, grant
 from finlens.store.db import init
 
@@ -76,12 +77,12 @@ def check_regression(now: dict, baseline: dict) -> None:
         raise SystemExit("Regression: " + ", ".join(worse))
 
 
-def ingest(conn, docs: list[dict], llm, embedder, vendors: list[str]) -> None:
-    run(docs, llm, conn)
+def ingest(conn, docs: list[dict], llm, embedder, vendors: list[str], ocr=None) -> None:
+    run(docs, llm, conn, ocr)
     for doc in docs:
         path = DATA / "out" / "docs" / doc["file"]
         try:
-            pages = read_pages(path)
+            pages = read_document(path, ocr)
         except NoTextError:
             continue
         (document,) = conn.execute("SELECT id FROM documents WHERE file_hash = %s",
@@ -160,7 +161,8 @@ def main(argv: list[str] | None = None) -> None:
         admin.execute(f"CREATE SCHEMA {SCHEMA}")
         admin.execute(f"SET search_path TO {SCHEMA}, public")
         init(admin)
-        ingest(admin, invoices, llm, embedder, vendors)
+        ocr = CachedOCR(RapidOCREngine(), EVALS / "cache", replay_only=args.replay)
+        ingest(admin, invoices, llm, embedder, vendors, ocr)
         grant(admin, SCHEMA)
         log = Path(EVALS / "ask_sql.log")
         log.unlink(missing_ok=True)
